@@ -37,7 +37,7 @@ h1{font-size:55px;line-height:1.05;margin:0 0 4px;letter-spacing:-.01em}
     <p class="eyebrow">Classical Music Terms &amp; Titles</p>
     <h1>Ancora</h1>
     <p class="motto">Ancora imparo · still learning</p>
-    <p class="lede">Flip five cards a day. Tap the right word for 1 point, or type it yourself for 3. Every point adds a note to this week's piece.</p>
+    <p class="lede">Flip five cards a day. Each card gives a clue from the repertoire: tap the answer for 1 point, or type it yourself for 3. Every point adds a note to this week's piece.</p>
     <div class="stats">
       <div class="stat"><b id="sStreak">0</b>Day streak</div>
       <div class="stat"><b id="sDue">0</b>Due today</div>
@@ -132,6 +132,7 @@ h1{font-size:55px;line-height:1.05;margin:0 0 4px;letter-spacing:-.01em}
 .alt{font-size:16px;background:var(--paper-2);border:1px solid var(--line);border-radius:999px;padding:6px 14px;min-height:40px;cursor:pointer;text-align:start}
 .alt:hover{border-color:var(--ink)}
 .note{color:var(--muted);font-size:17px;margin:10px 0 0}
+.def{font-size:18px;color:var(--ink-2);margin:6px 0 0}
 .summary h2{font-size:43px;margin:0 0 8px}
 .summary p{margin:0 0 20px;color:var(--ink-2);font-size:22px}
 .footnote{font-size:17px;color:var(--muted);margin:14px 2px 0}
@@ -207,9 +208,8 @@ details.add[open] summary::after{content:" –"}
   <form class="form" id="f">
     <label>Prompt (situation or definition)<input id="fZh" required maxlength="160" placeholder="e.g. A recurring musical idea tied to a character."></label>
     <label>Answer<input id="fEn" required maxlength="120" placeholder="e.g. leitmotif"></label>
-    <label>Keyword to type (optional)<input id="fTy" maxlength="60" placeholder="e.g. leitmotif"></label>
-    <label>Example with ___ for the keyword (optional)<input id="fEx" maxlength="200" placeholder="e.g. Each hero in the Ring has a ___."></label>
-    <label>Other ways to say it, separated by / (optional)<input id="fAlt" maxlength="300" placeholder="e.g. Leitmotiv"></label>
+    <label>Short form also accepted (optional)<input id="fTy" maxlength="60" placeholder="e.g. leitmotif"></label>
+        <label>Other ways to say it, separated by / (optional)<input id="fAlt" maxlength="300" placeholder="e.g. Leitmotiv"></label>
     <label>Category<select id="fCat"><option value="e">Elements &amp; Theory</option><option value="t">Tempo &amp; Expression</option><option value="f">Form &amp; Genre</option><option value="v">Voices &amp; Instruments</option><option value="p">Periods &amp; Styles</option><option value="n">Composers</option><option value="w">Works &amp; Titles</option></select></label>
     <div><button class="btn btn-primary" type="submit">Save card</button></div>
   </form>
@@ -685,6 +685,381 @@ const ALT={};
 // cards that also appear in Music Monopoly
 const MONO=new Set(["dal segno","coda","repeat sign","accelerando","ritardando","da capo","a tempo","fermata","fine","unison","minor second","major second","minor third","major third","perfect fourth","perfect fifth","minor sixth","major sixth","minor seventh","major seventh","octave","classical guitar","harp","violin","viola","cello","double bass","piano","pipe organ","trumpet","French horn","tuba","trombone","flute","clarinet","saxophone","oboe","English horn","bassoon","timpani","tubular bells","vibraphone","xylophone","drum kit","marimba","castanets","guiro","sleigh bells","wind chimes","claves","gong","gamelan","bass clef","solfège","Ut queant laxis","Guido d'Arezzo","opera","Florence","twelve-tone technique","atonality","aleatoric music","neoclassicism","First Viennese School","Singspiel","film score","Johann Sebastian Bach","George Frideric Handel","Ludwig van Beethoven","Franz Schubert","Wolfgang Amadeus Mozart","Claude Debussy","Hector Berlioz","Igor Stravinsky","Joseph Haydn","Arnold Schoenberg","Anton Webern","Carl Maria von Weber","John Cage","John Williams","Brandenburg Concertos","Air on the G String","Das wohltemperierte Klavier","Water Music","The Harmonious Blacksmith","Lascia ch'io pianga","Hallelujah Chorus","Für Elise","Pastoral Symphony","Sonata quasi una fantasia","Die Forelle","Ständchen","Wiegenlied","Heidenröslein","Marche militaire","Rondo alla turca","Eine kleine Nachtmusik","La fille aux cheveux de lin","Arabesque No. 1","Golliwogg's Cakewalk","Rêverie","Symphonie fantastique","Marche au supplice","Songe d'une nuit du sabbat","Les nuits d'été","Petrushka","L'Oiseau de feu","Le Sacre du printemps","Die Zauberflöte","Der Freischütz","Vltava","Erlkönig","4′33″"]);
 
+// Advanced clues: repertoire-based prompts, keyed by answer
+const ADV={
+"rhythm":"The da-da-da-DUM pattern that Beethoven's Fifth hammers in every movement is, above all, a figure of this element.",
+"melody":"Schubert's Ständchen lets this element float over a guitar-like accompaniment.",
+"harmony":"The Tristan chord, F–B–D♯–G♯, is famous for what it did to this element.",
+"texture":"In Pachelbel's Canon, this element thickens as each violin enters over the ground bass.",
+"tempo":"Beethoven was among the first to fix this element with Maelzel's metronome numbers.",
+"dynamics":"Haydn's Surprise Symphony gets its nickname from a sudden change in this element.",
+"articulation":"Slurs, dots and accents in a Mozart sonata all belong to this element.",
+"form":"ABACA, AABB and ABA are labels for this element.",
+"timbre":"Ravel's Boléro repeats one tune eighteen times and changes almost only this element.",
+"pitch":"A4 = 440 Hz is a standard for this.",
+"range":"The Queen of the Night reaches high F6; this describes the span of her part.",
+"beat":"The steady pulse the conductor's baton marks.",
+"meter":"Duple, triple, quadruple, simple or compound: categories of this.",
+"time signature":"6/8, 3/4 and 5/4 at the start of Holst's Mars are examples of this.",
+"4/4 time":"Marked with a C, the meter of most marches and hymns.",
+"3/4 time":"The meter of Strauss's Blue Danube and every minuet.",
+"duple meter":"Strong–weak, the meter of a march.",
+"triple meter":"Strong–weak–weak, the meter of the minuet and waltz.",
+"compound meter":"6/8, 9/8 and 12/8: beats that divide into three.",
+"syncopation":"Scott Joplin's right hand pushes accents between the beats. Classical writers call this…",
+"hemiola":"Brahms regroups two bars of 3/4 into three beats of 2 just before the cadence.",
+"polyrhythm":"Chopin's Fantaisie-Impromptu sets four notes in the right hand against three in the left.",
+"triplet":"The rocking right hand of the Moonlight Sonata's first movement, three notes to each beat.",
+"anacrusis":"Happy Birthday and Brahms's Lullaby both begin with this before the first strong beat.",
+"downbeat":"The conductor's baton falls straight down to show this.",
+"motif":"The four-note cell that opens Beethoven's Fifth and generates the whole movement.",
+"leitmotif":"Wagner's Ring has over a hundred, for the Sword, Valhalla and the Rhine.",
+"theme":"The Ode to Joy tune, varied throughout the finale of Beethoven's Ninth.",
+"phrase":"In Mozart, these usually come in balanced 4 + 4 bar pairs, antecedent and consequent.",
+"ostinato":"The snare-drum rhythm that never stops in Ravel's Boléro.",
+"sequence":"Vivaldi repeats a figure one step lower each bar around the circle of fifths.",
+"inversion":"In a Bach fugue, the subject reappears with every rising interval made falling.",
+"rhythmic augmentation":"In Bach's Art of Fugue, the subject returns in notes twice as long.",
+"rhythmic diminution":"A fugue subject comes back in notes half as long, twice as fast.",
+"transposition":"The clarinettist reads D and the audience hears C: the part was written with this.",
+"modulation":"In a major-key exposition, the second theme arrives in the dominant key through this.",
+"key":"Beethoven's Fifth and Mozart's Piano Concerto No. 24 share this: C minor.",
+"tonality":"Schoenberg abandoned this around 1908, in his Second String Quartet.",
+"tonic":"In C major, the note C; where a tonal piece comes home.",
+"dominant":"The key of the second theme in a major-key sonata exposition.",
+"subdominant":"The IV chord; the Amen of a plagal cadence starts here.",
+"chord":"C–E–G sounding together.",
+"triad":"Root, third and fifth.",
+"arpeggio":"The opening of Bach's Prelude in C major, Well-Tempered Clavier Book I, is made of these.",
+"Alberti bass":"The left hand of Mozart's Sonata in C, K. 545: C–G–E–G.",
+"pedal point":"The long tonic note held in the bass at the end of a Bach organ fugue.",
+"consonance":"Octaves, fifths, thirds and sixths: the stable intervals.",
+"dissonance":"The tritone and the second: unstable intervals that want to resolve.",
+"resolution":"The Tristan chord waits four hours for this.",
+"cadence":"The harmonic punctuation at the end of a phrase.",
+"authentic cadence":"V–I, the full stop that ends almost every Classical movement.",
+"plagal cadence":"IV–I, the Amen at the end of the Hallelujah Chorus.",
+"half cadence":"A phrase that stops on V, like a question mark.",
+"deceptive cadence":"V moving to vi instead of I, delaying the ending.",
+"chromatic":"The sliding half-step line at the start of Bach's Crucifixus.",
+"diatonic":"Only the white keys in C major.",
+"interval":"The distance between two pitches.",
+"unison":"Two voices on exactly the same note; 0 half steps.",
+"minor second":"The two-note shark motif in Jaws.",
+"major second":"Do to re: the first step of a major scale, 2 half steps.",
+"minor third":"The falling sol–mi of a children's playground taunt.",
+"major third":"The first two notes of When the Saints Go Marching In.",
+"perfect fourth":"The opening leap of Here Comes the Bride.",
+"tritone":"The opening of West Side Story's Maria; once called the devil in music.",
+"perfect fifth":"The opening leap of Twinkle, Twinkle and of the Star Wars main title.",
+"minor sixth":"8 half steps, C up to A-flat: the inversion of a major third.",
+"major sixth":"The opening leap of My Bonnie Lies over the Ocean.",
+"minor seventh":"The opening leap of Somewhere from West Side Story.",
+"major seventh":"11 half steps, C up to B: the inversion of a minor second.",
+"octave":"The opening leap of Somewhere over the Rainbow.",
+"enharmonic":"F-sharp and G-flat, or Chopin writing D-flat major as C-sharp in the Raindrop Prelude.",
+"scale":"Do-re-mi-fa-sol-la-ti-do.",
+"relative major":"E-flat major to C minor; where Beethoven's Fifth goes for its second theme.",
+"monophony":"Gregorian chant sung by one line of monks.",
+"homophony":"A Bach chorale harmonization, all voices moving together in chords.",
+"polyphony":"Palestrina's Missa Papae Marcelli: independent lines weaving together.",
+"counterpoint":"The art Fux taught in Gradus ad Parnassum.",
+"imitation":"In a Josquin motet, each voice enters with the same opening in turn.",
+"canon":"Pachelbel's three violins play the same line, two bars apart.",
+"drone":"The open fifth held under the opening of Beethoven's Ninth.",
+"basso continuo":"Harpsichord and cello together under a Handel aria.",
+"figured bass":"Numbers such as 6 or 4-3 written under a Baroque bass line.",
+"music notation":"Guido d'Arezzo's staff lines were an early step in this.",
+"staff":"Guido d'Arezzo's lines, now five, that fix pitch.",
+"grand staff":"Treble and bass joined by a brace, the system of all piano music.",
+"treble clef":"The G clef.",
+"bass clef":"The F clef, whose two dots sit around F3.",
+"alto clef":"The C clef centered on the middle line, the viola's clef.",
+"ledger line":"The short line that carries middle C between the two staves.",
+"key signature":"Four sharps at the start of each line means E major or C-sharp minor.",
+"accidental":"A sharp, flat or natural added within the music, not in the key signature.",
+"sharp":"♯: raises a pitch a half step.",
+"flat":"♭: lowers a pitch a half step.",
+"natural":"♮: cancels a sharp or flat.",
+"measure":"The unit between two bar lines; British musicians say bar.",
+"bar line":"The vertical line that divides measures.",
+"repeat sign":"Dots beside a double bar: go back and play the exposition again.",
+"tie":"A curve joining two notes of the same pitch across a bar line into one sound.",
+"slur":"A curve over different pitches: one bow, one breath, legato.",
+"rest":"A measured silence.",
+"dotted note":"The dot adds half the note's value.",
+"sheet music":"Printed music a performer reads.",
+"score":"Every part stacked on one page for the conductor.",
+"solfège":"Do-re-mi, descended from Guido's ut-re-mi.",
+"largo":"Handel's Ombra mai fù, from Serse, is famous under this Italian title.",
+"lento":"Chopin's posthumous Nocturne in C-sharp minor is marked ___ con gran espressione.",
+"adagio":"Barber's famous piece for strings has this tempo as its title.",
+"andante":"Haydn's Surprise Symphony second movement: at a walking pace.",
+"moderato":"Rachmaninoff's Second Piano Concerto, first movement.",
+"allegretto":"The famous second movement of Beethoven's Seventh Symphony.",
+"allegro":"Beethoven's Fifth opens ___ con brio.",
+"vivace":"The first movement of Beethoven's Seventh, after the slow introduction.",
+"presto":"The finale of the Moonlight Sonata, marked ___ agitato.",
+"prestissimo":"Faster than presto, as fast as possible.",
+"grave":"The slow, solemn introduction to the Pathétique Sonata.",
+"accelerando":"In Grieg's Mountain King, the trolls' tune gets faster and faster.",
+"ritardando":"rit.: gradually slower, often before a final cadence.",
+"rallentando":"rall.: a gradual slowing, nearly the same as ritardando.",
+"ritenuto":"Held back at once, not gradually.",
+"rubato":"Chopin's right hand pushes and pulls while the left keeps steadier time.",
+"a tempo":"After a ritardando, the marking that brings back the original speed.",
+"ad libitum":"ad lib.: the cadenza is left to the performer's freedom.",
+"pianissimo":"pp: very soft, as the strings begin Beethoven's Ninth.",
+"piano":"p: soft.",
+"mezzo piano":"mp: moderately soft.",
+"mezzo forte":"mf: moderately loud.",
+"forte":"f: loud.",
+"fortissimo":"ff: very loud, as in the final chords of Tchaikovsky's 1812.",
+"fortepiano":"fp: loud then immediately soft.",
+"crescendo":"The long hairpin that builds the whole of Boléro.",
+"diminuendo":"A closing hairpin: gradually softer.",
+"sforzando":"sfz: Beethoven's sudden accents off the beat.",
+"subito":"Suddenly, as in subito piano after a crescendo.",
+"morendo":"Dying away, softer and slower, as a last phrase fades.",
+"sotto voce":"Under the breath, very quietly.",
+"legato":"Smooth and connected, as in a Chopin nocturne melody.",
+"staccato":"Short and detached: the bouncing bassoons of The Sorcerer's Apprentice.",
+"tenuto":"A line over the note: give it full length and a little weight.",
+"marcato":"Each note marked with a strong accent.",
+"leggiero":"Light and delicate, as in the runs of Mendelssohn's scherzos.",
+"spiccato":"The bouncing bow stroke of Mendelssohn's Midsummer Night's Dream Scherzo.",
+"pizzicato":"The whole third movement of Tchaikovsky's Fourth Symphony is played this way.",
+"arco":"The return to the bow after plucking.",
+"col legno":"In the Witches' Sabbath of Symphonie fantastique, the strings strike with the wood of the bow.",
+"con sordino":"With mute; a muted trumpet sounds thin and distant.",
+"una corda":"The soft pedal marking in Beethoven's late sonatas.",
+"vibrato":"The singer's or string player's slight pitch oscillation that warms the tone.",
+"tremolo":"Fast repeated bow strokes that make the strings shiver at the start of Bruckner symphonies.",
+"trill":"Rapid alternation with the note above, marked tr, that ends a concerto cadenza.",
+"glissando":"The opening clarinet slide of Rhapsody in Blue, or a harp sweep in distinct steps.",
+"portamento":"A seamless vocal glide between notes, as in Puccini arias.",
+"cantabile":"Singing; the Pathétique's slow movement is Adagio ___.",
+"espressivo":"espr.: with expression.",
+"dolce":"Sweetly.",
+"giocoso":"Playfully, as in Brahms's Violin Concerto finale: Allegro ___.",
+"agitato":"Restless, as in the Moonlight Sonata finale: Presto ___.",
+"con brio":"With fire: Beethoven's Fifth, first movement, Allegro ___.",
+"maestoso":"Majestically, as in the opening of Brahms's First Piano Concerto.",
+"sostenuto":"Sustained; also the name of the middle piano pedal.",
+"poco a poco":"Little by little: crescendo ___.",
+"molto":"Very: ___ allegro opens Mozart's Symphony No. 40.",
+"più":"More: ___ mosso.",
+"meno":"Less: ___ mosso.",
+"sempre":"Always: ___ pp.",
+"tutti":"The whole orchestra, after the soloist's entry.",
+"ancora":"What Italian audiences shout for an encore; Michelangelo's motto began with it.",
+"bis":"Latin for twice; the European shout for an encore.",
+"da capo":"D.C.: back to the very beginning.",
+"dal segno":"D.S.: back to the 𝄋 sign.",
+"fine":"Where the piece stops after a D.C. or D.S.",
+"fermata":"The holds on the long notes in the opening bars of Beethoven's Fifth.",
+"attacca":"The scherzo of Beethoven's Fifth runs straight into the finale without a break.",
+"ottava":"8va: play an octave higher than written.",
+"tempo primo":"Tempo I: return to the opening tempo.",
+"sonata form":"Exposition, development, recapitulation: the first movement of almost every Classical symphony.",
+"exposition":"The part of a sonata-form movement with a repeat sign, presenting both themes.",
+"development":"In the Eroica's first movement, this section is longer than the exposition.",
+"recapitulation":"The opening theme returns, now with the second theme in the home key.",
+"coda":"Beethoven's codas grow so long they become a second development.",
+"rondo":"The finale of Beethoven's Pathétique Sonata: A B A C A B A.",
+"theme and variations":"Mozart's Ah, vous dirai-je, maman (Twinkle, Twinkle), K. 265.",
+"binary form":"AABB: the shape of almost every Baroque dance movement.",
+"ternary form":"ABA: the shape of a minuet with its trio.",
+"strophic":"Schubert's Heidenröslein: the same music for every verse.",
+"through-composed":"Schubert's Erlkönig: new music for every stanza.",
+"minuet":"The third movement of Mozart's Symphony No. 40.",
+"trio":"The contrasting middle of a minuet, originally for three players.",
+"scherzo":"Beethoven replaced the minuet with this in his symphonies; Italian for joke.",
+"movement":"Beethoven's Pastoral Symphony has five of these.",
+"symphony":"Haydn wrote 104; Beethoven nine.",
+"concerto":"Mendelssohn's in E minor has the violin enter in bar 2.",
+"concerto grosso":"Corelli's Christmas Concerto, Op. 6 No. 8, and Bach's Brandenburgs.",
+"sonata":"Beethoven wrote 32 for piano.",
+"cadenza":"The soloist's unaccompanied showpiece near the end of a concerto movement.",
+"fugue":"Bach wrote 48 of these in The Well-Tempered Clavier.",
+"subject":"The opening theme of a fugue, stated alone in one voice.",
+"prelude":"Each fugue in The Well-Tempered Clavier follows one.",
+"toccata":"Bach's organ work in D minor opens with this showpiece.",
+"invention":"Bach wrote fifteen two-part and fifteen three-part ones.",
+"étude":"Chopin's Revolutionary, Op. 10 No. 12, trains the left hand.",
+"nocturne":"John Field invented it; Chopin wrote 21.",
+"capriccio":"Paganini's 24 for solo violin.",
+"fantasia":"Mozart's in D minor, K. 397, wanders freely.",
+"impromptu":"Schubert wrote eight, in sets of four, D. 899 and D. 935.",
+"rhapsody":"Liszt wrote 19 Hungarian ones.",
+"ballade":"Chopin's four, inspired by Polish poetry.",
+"suite":"Bach's six for solo cello.",
+"gigue":"The fast last dance of a Baroque suite.",
+"sarabande":"The slow triple-meter dance, heart of a Bach suite.",
+"serenade":"Mozart's Eine kleine Nachtmusik, K. 525.",
+"divertimento":"Mozart's light works for entertainment, such as K. 136.",
+"overture":"Rossini's William Tell ends with a famous galop.",
+"symphonic poem":"Smetana's Vltava and Liszt's Les Préludes.",
+"program music":"Berlioz's Symphonie fantastique comes with a written story.",
+"absolute music":"Brahms's symphonies: music about music, with no story.",
+"art song":"Schubert's Erlkönig, for voice and piano; in German, Lied.",
+"song cycle":"Schubert's Winterreise and Schumann's Dichterliebe.",
+"chamber music":"Schubert's Trout Quintet: one player per part.",
+"mass":"Bach's in B minor and Palestrina's Missa Papae Marcelli.",
+"requiem":"Mozart died before finishing his; Verdi's is operatic.",
+"oratorio":"Handel's Messiah and Haydn's The Creation.",
+"cantata":"Bach's BWV 147 contains Jesus bleibet meine Freude.",
+"madrigal":"Monteverdi published nine books of them.",
+"motet":"Mozart's Ave verum corpus.",
+"chorale":"Ein feste Burg is one; Bach harmonized hundreds.",
+"opera":"Born in Florence around 1600 with Peri's Euridice.",
+"libretto":"Da Ponte's text for Le nozze di Figaro.",
+"aria":"Nessun dorma and Casta diva are each one.",
+"recitative":"Speech-like singing over harpsichord chords between the numbers of a Mozart opera.",
+"da capo aria":"Lascia ch'io pianga: A B A, with the return ornamented.",
+"opera buffa":"Le nozze di Figaro and Rossini's Barber of Seville.",
+"opera seria":"Handel's Rinaldo and Mozart's Idomeneo.",
+"Singspiel":"Die Zauberflöte, with spoken dialogue in German.",
+"operetta":"Johann Strauss II's Die Fledermaus.",
+"music drama":"Wagner's name for Tristan und Isolde and the Ring.",
+"Gesamtkunstwerk":"Wagner's ideal of the total work of art.",
+"idée fixe":"The beloved's melody that returns in every movement of Symphonie fantastique.",
+"obbligato":"The trumpet part in Let the Bright Seraphim is essential, not optional.",
+"word painting":"In Messiah, every valley shall be exalted rises on exalted.",
+"film score":"John Williams's music for Jaws and Star Wars.",
+"soprano":"The Queen of the Night and Mimì.",
+"mezzo-soprano":"Carmen.",
+"alto":"He was despised, in Messiah.",
+"countertenor":"A man singing Handel's castrato roles today, using head voice.",
+"tenor":"Calaf, who sings Nessun dorma.",
+"baritone":"Figaro in The Barber of Seville.",
+"bass":"Sarastro in Die Zauberflöte.",
+"castrato":"Farinelli.",
+"coloratura":"The Queen of the Night's staccato high Fs.",
+"bel canto":"The style of Bellini, Donizetti and Rossini.",
+"a cappella":"Allegri's Miserere, voices alone.",
+"orchestra":"The ensemble that grew from Haydn's thirty players to Mahler's hundred.",
+"conductor":"Mahler and Bernstein were famous ones.",
+"concertmaster":"Plays the violin solos in Scheherazade and Ein Heldenleben.",
+"strings":"Tchaikovsky's Serenade is for this section alone.",
+"woodwinds":"Flute, oboe, clarinet and bassoon.",
+"brass":"Horns, trumpets, trombones and tuba.",
+"percussion":"Timpani, snare drum, cymbals and more.",
+"string quartet":"Haydn's Emperor, Op. 76 No. 3.",
+"piano trio":"Beethoven's Archduke, Op. 97.",
+"violin":"Paganini's instrument.",
+"viola":"Berlioz's Harold in Italy features it as the soloist.",
+"cello":"Saint-Saëns's The Swan and Bach's six suites.",
+"double bass":"The Elephant in The Carnival of the Animals.",
+"harp":"The cadenza before the Waltz of the Flowers.",
+"classical guitar":"Rodrigo's Concierto de Aranjuez.",
+"piano":"Cristofori's invention, short for pianoforte.",
+"harpsichord":"Its strings are plucked; Bach's Goldberg Variations were written for it.",
+"pipe organ":"Saint-Saëns's Symphony No. 3 is named after it.",
+"flute":"Prelude to the Afternoon of a Faun opens with it alone.",
+"piccolo":"The shrill top of Stars and Stripes Forever.",
+"oboe":"The orchestra tunes to its A.",
+"English horn":"The Largo of the New World Symphony.",
+"clarinet":"Mozart's Concerto in A, K. 622, and the opening slide of Rhapsody in Blue.",
+"saxophone":"The Old Castle in Ravel's orchestration of Pictures at an Exhibition.",
+"bassoon":"The high, strange opening solo of The Rite of Spring.",
+"contrabassoon":"The lowest woodwind, in Beethoven's Fifth finale.",
+"trumpet":"Haydn's Concerto in E-flat was written for a new keyed version of it.",
+"French horn":"Siegfried's call in Wagner, and Mozart's four concertos.",
+"trombone":"Three of them enter in the finale of Beethoven's Fifth.",
+"tuba":"Bydło, the ox cart in Ravel's Pictures at an Exhibition.",
+"timpani":"The drums that thunder at the start of Also sprach Zarathustra.",
+"tubular bells":"The church bells in the Witches' Sabbath.",
+"xylophone":"The rattling bones in Danse macabre.",
+"marimba":"The mellow wooden-bar instrument with resonators, from Central America.",
+"vibraphone":"Metal bars with motor-driven fans for vibrato.",
+"glockenspiel":"Papageno's magic bells.",
+"celesta":"The Dance of the Sugar Plum Fairy.",
+"gong":"Calaf strikes it in Turandot to accept the riddles.",
+"snare drum":"The unbroken rhythm of Boléro.",
+"drum kit":"The jazz drummer's set of drums and cymbals.",
+"castanets":"Carmen's Spanish dances.",
+"guiro":"A scraped gourd in Latin American music and Stravinsky's Rite.",
+"sleigh bells":"Leopold Mozart's Sleigh Ride and the opening of Mahler's Fourth.",
+"wind chimes":"A magical shimmer in film scores.",
+"claves":"Two wooden sticks for the clave rhythm.",
+"gamelan":"Debussy heard it at the 1889 Paris Exposition; you can hear it in Pagodes.",
+"baton":"Lully died after striking his foot with a heavy conducting staff; later conductors used this light stick.",
+"Gregorian chant":"Dies irae, the melody Berlioz quotes in Symphonie fantastique.",
+"Medieval":"The era of Hildegard and Machaut.",
+"Renaissance":"The era of Josquin and Palestrina.",
+"Baroque":"From Monteverdi's Orfeo (1607) to Bach's death (1750).",
+"Classical":"The era of Haydn's symphonies and Mozart's operas.",
+"Romantic":"The era of Chopin, Wagner and Brahms.",
+"Impressionism":"Debussy's La Mer and Ravel's Jeux d'eau.",
+"nationalism":"Smetana's Má vlast, Grieg's Peer Gynt and Dvořák's Slavonic Dances.",
+"Expressionism":"Schoenberg's Pierrot lunaire and Berg's Wozzeck.",
+"atonality":"Music with no key center, as in Webern's Op. 21.",
+"twelve-tone technique":"Schoenberg's method of ordering all twelve pitches in a row.",
+"neoclassicism":"Stravinsky's Pulcinella and Prokofiev's Classical Symphony.",
+"aleatoric music":"John Cage used the I Ching to compose by chance.",
+"minimalism":"Steve Reich's Music for 18 Musicians and Philip Glass.",
+"First Viennese School":"Haydn, Mozart and Beethoven.",
+"Second Viennese School":"Schoenberg, Berg and Webern.",
+"The Five":"Balakirev, Cui, Mussorgsky, Rimsky-Korsakov and Borodin.",
+"Sturm und Drang":"Haydn's minor-key symphonies of the early 1770s, such as the Farewell.",
+"terraced dynamics":"Vivaldi's sudden block changes between forte and piano.",
+"virtuoso":"Liszt and Paganini.",
+"Ut queant laxis":"The hymn to St John that gave Guido ut, re, mi, fa, sol, la.",
+"Florence":"The Camerata met here, and opera was born."
+};
+// Close look-alikes: distractors come from the same group first
+const GROUPS=[
+["largo","lento","adagio","grave","andante","moderato","allegretto","allegro","vivace","presto","prestissimo"],
+["accelerando","ritardando","rallentando","ritenuto","rubato","a tempo","tempo primo","ad libitum","morendo"],
+["pianissimo","piano","mezzo piano","mezzo forte","forte","fortissimo","fortepiano","sforzando","crescendo","diminuendo","subito","sotto voce"],
+["legato","staccato","tenuto","marcato","leggiero","spiccato","pizzicato","arco","col legno","con sordino","una corda","vibrato","tremolo","trill","glissando","portamento"],
+["cantabile","espressivo","dolce","giocoso","agitato","con brio","maestoso","sostenuto"],
+["poco a poco","molto","più","meno","sempre","ancora","bis","tutti"],
+["da capo","dal segno","fine","fermata","attacca","ottava","repeat sign","coda"],
+["rhythm","beat","meter","time signature","4/4 time","3/4 time","duple meter","triple meter","compound meter","syncopation","hemiola","polyrhythm","triplet","anacrusis","downbeat","tempo"],
+["motif","leitmotif","theme","phrase","subject","ostinato","sequence","inversion","rhythmic augmentation","rhythmic diminution","imitation","canon","idée fixe"],
+["harmony","key","tonality","tonic","dominant","subdominant","modulation","transposition","chromatic","diatonic","relative major","enharmonic","chord","triad","arpeggio","Alberti bass","pedal point","drone","consonance","dissonance","resolution"],
+["cadence","authentic cadence","plagal cadence","half cadence","deceptive cadence"],
+["unison","minor second","major second","minor third","major third","perfect fourth","tritone","perfect fifth","minor sixth","major sixth","minor seventh","major seventh","octave","interval"],
+["texture","monophony","homophony","polyphony","counterpoint","basso continuo","figured bass"],
+["staff","grand staff","treble clef","bass clef","alto clef","ledger line","key signature","accidental","sharp","flat","natural","measure","bar line","tie","slur","rest","dotted note","sheet music","score","music notation","solfège"],
+["melody","timbre","dynamics","articulation","form","pitch","range","scale"],
+["sonata form","exposition","development","recapitulation","cadenza"],
+["rondo","theme and variations","binary form","ternary form","strophic","through-composed","minuet","trio","scherzo","fugue"],
+["symphony","concerto","concerto grosso","sonata","suite","serenade","divertimento","movement","chamber music"],
+["étude","nocturne","capriccio","fantasia","impromptu","rhapsody","ballade","prelude","toccata","invention","gigue","sarabande"],
+["overture","symphonic poem","program music","absolute music","film score","word painting"],
+["art song","song cycle","mass","requiem","oratorio","cantata","madrigal","motet","chorale"],
+["opera","opera buffa","opera seria","Singspiel","operetta","music drama","Gesamtkunstwerk","libretto","aria","recitative","da capo aria","obbligato"],
+["soprano","mezzo-soprano","alto","countertenor","tenor","baritone","bass","castrato","coloratura","bel canto","a cappella"],
+["violin","viola","cello","double bass","harp","classical guitar"],
+["piano","harpsichord","pipe organ","celesta"],
+["flute","piccolo","oboe","English horn","clarinet","saxophone","bassoon","contrabassoon"],
+["trumpet","French horn","trombone","tuba"],
+["timpani","tubular bells","xylophone","marimba","vibraphone","glockenspiel"],
+["gong","snare drum","drum kit","castanets","guiro","sleigh bells","wind chimes","claves"],
+["orchestra","conductor","concertmaster","strings","woodwinds","brass","percussion","string quartet","piano trio","gamelan","baton"],
+["Medieval","Renaissance","Baroque","Classical","Romantic","Impressionism","nationalism","Expressionism","neoclassicism","minimalism"],
+["atonality","twelve-tone technique","aleatoric music","minimalism","Gregorian chant"],
+["First Viennese School","Second Viennese School","The Five","Sturm und Drang","terraced dynamics","virtuoso","Ut queant laxis","Florence"],
+["Guido d'Arezzo","Hildegard von Bingen","Giovanni Pierluigi da Palestrina","Claudio Monteverdi","Johann Pachelbel","Antonio Vivaldi","Johann Sebastian Bach","George Frideric Handel"],
+["Joseph Haydn","Wolfgang Amadeus Mozart","Ludwig van Beethoven","Franz Schubert","Carl Maria von Weber","Niccolò Paganini"],
+["Hector Berlioz","Felix Mendelssohn","Frédéric Chopin","Robert Schumann","Clara Schumann","Franz Liszt","Richard Wagner","Giuseppe Verdi","Vincenzo Bellini","Johannes Brahms","Johann Strauss II"],
+["Bedřich Smetana","Antonín Dvořák","Pyotr Ilyich Tchaikovsky","Modest Mussorgsky","Edvard Grieg","Jean Sibelius","Edward Elgar","Sergei Rachmaninoff"],
+["Georges Bizet","Camille Saint-Saëns","Giacomo Puccini","Gustav Mahler","Richard Strauss","Claude Debussy","Erik Satie","Maurice Ravel"],
+["Arnold Schoenberg","Anton Webern","Béla Bartók","Igor Stravinsky","Sergei Prokofiev","George Gershwin","John Cage","John Williams"],
+["Canon in D","Le quattro stagioni","Air on the G String","Das wohltemperierte Klavier","Brandenburg Concertos","Goldberg-Variationen","Jesus bleibet meine Freude","Toccata and Fugue in D minor","Water Music","The Harmonious Blacksmith","Hallelujah Chorus"],
+["Lascia ch'io pianga","Der Hölle Rache","La donna è mobile","Nessun dorma","O mio babbino caro","Casta diva","Habanera"],
+["Eine kleine Nachtmusik","Rondo alla turca","Le nozze di Figaro","Die Zauberflöte","Don Giovanni","Lacrimosa","Der Freischütz"],
+["Für Elise","Sonata quasi una fantasia","Pathétique","Eroica","Pastoral Symphony","An die Freude"],
+["Die Forelle","Ständchen","Wiegenlied","Heidenröslein","Erlkönig","Gretchen am Spinnrade","Winterreise","Marche militaire","Träumerei","Kinderszenen","Liebestraum"],
+["Symphonie fantastique","Marche au supplice","Songe d'une nuit du sabbat","Les nuits d'été","Danse macabre","Le Carnaval des animaux","Le Cygne"],
+["La Campanella","Hungarian Rhapsody No. 2","Minute Waltz","Fantaisie-Impromptu","Rhapsody on a Theme of Paganini","Rhapsody in Blue","4′33″"],
+["An der schönen blauen Donau","Walkürenritt","Tristan und Isolde","Also sprach Zarathustra","Vltava","From the New World","Finlandia","Pomp and Circumstance"],
+["Swan Lake","The Nutcracker","Pictures at an Exhibition","In the Hall of the Mountain King","Le Sacre du printemps","L'Oiseau de feu","Petrushka","Boléro"],
+["Clair de lune","La fille aux cheveux de lin","Arabesque No. 1","Rêverie","Golliwogg's Cakewalk","Prélude à l'après-midi d'un faune","La Mer","Gymnopédie No. 1"]
+];
 const CAT={e:["Elements & Theory","#2f7a6b"],t:["Tempo & Expression","#ec6f4f"],f:["Form & Genre","#f2b548"],v:["Voices & Instruments","#1f5f73"],p:["Periods & Styles","#8a6ec9"],n:["Composers","#b0527a"],w:["Works & Titles","#c7772a"]};
 const OLD={c:"e",u:"e",m:"e"};
 const ICON={
@@ -703,7 +1078,7 @@ const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().re
 let S={box:{},pts:{},days:[],mine:[]};
 try{Object.assign(S,JSON.parse(localStorage.getItem("eng-cards")||"{}"))}catch(e){}
 const save=()=>{try{localStorage.setItem("eng-cards",JSON.stringify(S))}catch(e){}};
-const all=()=>DATA.concat(S.mine).map(a=>{const cat=CAT[a[0]]?a[0]:OLD[a[0]]||"e";return{cat,clue:a[1],en:a[2],ty:a[3]||a[2],ex:a[4]||"",note:a[5]||"",alt:a[6]||ALT[a[2]]||[],mono:MONO.has(a[2])&&!(cat==="t"&&a[2]==="piano"),id:(cat==="t"&&a[2]==="piano")?"piano (dynamic)":a[2]}});
+const all=()=>DATA.concat(S.mine).map(a=>{const cat=CAT[a[0]]?a[0]:OLD[a[0]]||"e";return{cat,clue:ADV[a[2]]||a[1],def:ADV[a[2]]?a[1]:"",en:a[2],ty:a[3]||a[2],ex:a[4]||"",note:a[5]||"",alt:a[6]||ALT[a[2]]||[],mono:MONO.has(a[2])&&!(cat==="t"&&a[2]==="piano"),id:(cat==="t"&&a[2]==="piano")?"piano (dynamic)":a[2]}});
 let cat="all",round=[],i=0,got=0,hinted=false,tries=0,phase="q",opts=[],pick="",res=[],fromStage=0,flip=false;
 const STAGES=[[0,"Silence"],[5,"Motif"],[15,"Phrase"],[30,"Theme"],[50,"Movement"],[80,"Symphony"]];
 const stageOf=p=>STAGES.reduce((k,s,n)=>p>=s[0]?n:k,0);
@@ -758,9 +1133,11 @@ function draw(){
 }
 const cur=()=>all().find(c=>c.id===round[i]);
 function makeOpts(c){
-  const others=[...new Set(all().filter(x=>x.cat===c.cat&&norm(x.ty)!==norm(c.ty)).map(x=>x.ty))];
-  const near=sh(others).sort((a,b)=>Math.abs(a.length-c.ty.length)-Math.abs(b.length-c.ty.length)).slice(0,6);
-  return sh(sh(near).slice(0,3).concat(c.ty));
+  const cs=all(),g=GROUPS.find(x=>x.includes(c.en))||[],seen=new Set([norm(c.en)]),pick=[];
+  const add=list=>{for(const x of sh(list.slice())){if(pick.length>=3)break;const k=norm(x);if(!seen.has(k)){seen.add(k);pick.push(x)}}};
+  add(g.filter(x=>cs.some(y=>y.en===x)));
+  add(cs.filter(x=>x.cat===c.cat).map(x=>x.en));
+  return sh(pick.concat(c.en));
 }
 function start(){hinted=false;tries=0;phase="q";pick="";if(i<round.length)opts=makeOpts(cur());flip=true;render();snap()}
 function score(n){S.pts[wk()]=(S.pts[wk()]||0)+n;got+=n;if(!S.days.includes(day()))S.days.push(day())}
@@ -794,16 +1171,16 @@ function render(){
   const c=cur(),[cn,cc]=CAT[c.cat],done=phase!=="q";
   q.style.setProperty("--accent",cc);
   const blank=done?`<span class="filled">${esc(c.ty)}</span>`:`<span class="blank">&nbsp;</span>`;
-  const sent=c.ex?`<p class="sentence">${esc(c.ex).replace("___",blank)}</p>`:"";
+  const sent="";
   const tiles=opts.map(o=>{
     let k="tile";
-    if(done&&norm(o)===norm(c.ty))k+=" ok";else if(o===pick)k+=" no";else if(hinted&&!done&&gone.includes(o))k+=" gone";
+    if(done&&norm(o)===norm(c.en))k+=" ok";else if(o===pick)k+=" no";else if(hinted&&!done&&gone.includes(o))k+=" gone";
     return `<button class="${k}" data-a="tile" ${done||k.includes("gone")?"disabled":""}>${esc(o)}</button>`}).join("");
   body.innerHTML=`${deck()}<div class="meta"><span class="tag">${icon(c.cat)}${cn}</span>${c.mono?`<span class="mono">Music Monopoly</span>`:""}<span class="counts">Card ${i+1} of ${round.length} · ${got} pts</span></div>
   <h3 class="clue">${esc(c.clue)}</h3>${sent}
-  <p class="how">Tap the right word <span>+1</span> or type it yourself <span>+3</span></p>
+  <p class="how">Tap the answer <span>+1</span> or type it yourself <span>+3</span></p>
   <div class="tiles">${tiles}</div>
-  <form id="qf" class="typed" autocomplete="off"><input class="input" id="ans" type="text" autocapitalize="off" spellcheck="false" aria-label="Type your answer" placeholder="Type the word or the whole sentence" ${done?"disabled":""}>${done?"":`<button class="btn btn-primary" data-a="check">Submit</button>`}</form>
+  <form id="qf" class="typed" autocomplete="off"><input class="input" id="ans" type="text" autocapitalize="off" spellcheck="false" aria-label="Type your answer" placeholder="Type the term or title" ${done?"disabled":""}>${done?"":`<button class="btn btn-primary" data-a="check">Submit</button>`}</form>
   ${done?"":`<div class="actions"><button class="btn btn-ghost" data-a="hint" ${hinted?"disabled":""}>Hint</button><button class="btn btn-ghost" data-a="show">Show answer</button></div>`}
   <p class="hint" id="hint"></p>
   <p class="feedback" id="fb" role="status"></p>
@@ -814,7 +1191,7 @@ function render(){
 let gone=[];
 function reveal(){
   const c=cur(),f=$("fb");
-  $("ansBox").innerHTML=`<div class="answer"><p class="main">${esc(c.en)}</p>${(l=>l?`<p class="also">${l} · Listen plays it in ${l} when your device has that voice</p>`:"")(IT.has(norm(c.en))?"Italian":DE.has(norm(c.en))?"German":FR.has(norm(c.en))?"French":"")}
+  $("ansBox").innerHTML=`<div class="answer"><p class="main">${esc(c.en)}</p>${c.def?`<p class="def">${esc(c.def)}</p>`:""}${(l=>l?`<p class="also">${l} · Listen plays it in ${l} when your device has that voice</p>`:"")(IT.has(norm(c.en))?"Italian":DE.has(norm(c.en))?"German":FR.has(norm(c.en))?"French":"")}
   ${c.alt.length?`<p class="also">Other ways to say it (tap to hear)</p><div class="alts">${c.alt.map(x=>`<button class="alt" data-a="sayalt">${esc(x)}</button>`).join("")}</div>`:""}
   ${c.note?`<p class="note">${esc(c.note)}</p>`:""}
   <div class="actions"><button class="btn btn-ghost" data-a="say">Listen</button>${phase==="shown"
@@ -834,12 +1211,12 @@ function check(){
 }
 function tap(o){
   const c=cur();
-  if(norm(o)===norm(c.ty)){score(1);move(true);phase="tapped"}
+  if(norm(o)===norm(c.en)){score(1);move(true);phase="tapped"}
   else{pick=o;move(false);phase="wrong"}
   render();snap();
 }
 function showHint(){
-  const t=cur().ty;
+  const t=cur().en.replace(/\(.*?\)/g,"").trim();
   $("hint").textContent=t.split(" ").map(w=>w[0]+" _".repeat(w.length-1)).join("    ")+`   (${t.replace(/ /g,"").length} letters)`;
 }
 $("quizBody").addEventListener("submit",e=>{e.preventDefault();if(phase==="q")check()});
@@ -847,7 +1224,7 @@ $("quizBody").addEventListener("click",e=>{
   const b=e.target.closest("button"),a=b?.dataset.a;if(!a)return;
   if(a==="check"){e.preventDefault();check()}
   else if(a==="tile")tap(b.textContent);
-  else if(a==="hint"){hinted=true;const c=cur();gone=sh(opts.filter(o=>norm(o)!==norm(c.ty))).slice(0,2);render();snap()}
+  else if(a==="hint"){hinted=true;const c=cur();gone=sh(opts.filter(o=>norm(o)!==norm(c.en))).slice(0,2);render();snap()}
   else if(a==="show"){phase="shown";render();snap()}
   else if(a==="say")speak(cur().en.split("/")[0]);
   else if(a==="sayalt")speak(b.textContent);
@@ -859,11 +1236,11 @@ $("quizBody").addEventListener("click",e=>{
 $("tabs").addEventListener("click",e=>{const k=e.target.closest("button")?.dataset.k;if(!k)return;cat=k;tabs();draw()});
 
 function book(){
-  const q=$("search").value.trim().toLowerCase(),cs=all(),ls=cs.filter(c=>!q||[c.en,c.clue,c.ex,c.note,c.alt.join(" "),CAT[c.cat][0]].join(" ").toLowerCase().includes(q));
+  const q=$("search").value.trim().toLowerCase(),cs=all(),ls=cs.filter(c=>!q||[c.en,c.clue,c.def,c.note,c.alt.join(" "),CAT[c.cat][0]].join(" ").toLowerCase().includes(q));
   $("count").textContent=`Showing ${ls.length} of ${cs.length} cards`;
   $("grid").innerHTML=ls.length?ls.map(c=>`<article class="item"><span class="chip ${c.cat}">${CAT[c.cat][0]}</span>${c.mono?` <span class="chip mono">Music Monopoly</span>`:""}
-    <p class="term">${esc(c.en)}</p><p class="mean">${esc(c.clue)}</p>
-    ${c.ex?`<p class="ex">${esc(c.ex.replace("___",c.ty))}</p>`:""}
+    <p class="term">${esc(c.en)}</p><p class="mean">${esc(c.def||c.clue)}</p>
+    ${c.def?`<p class="ex">${esc(c.clue)}</p>`:""}
     ${c.alt.length?`<p class="more">Also: ${c.alt.map(esc).join(" / ")}</p>`:""}
     ${c.note?`<p class="more">${esc(c.note)}</p>`:""}</article>`).join("")
     :`<p class="empty">No cards match that search yet.</p>`;
@@ -874,10 +1251,9 @@ function mine(){$("mine").innerHTML=S.mine.map((m,k)=>`<div><span>${esc(m[1])} �
 $("f").addEventListener("submit",e=>{
   e.preventDefault();
   const zh=$("fZh").value.trim(),en=$("fEn").value.trim();if(!zh||!en)return;
-  const ty=$("fTy").value.trim();let ex=$("fEx").value.trim();
-  if(ex&&!ex.includes("___")&&ty)ex=ex.replace(ty,"___");
+  const ty=$("fTy").value.trim(),ex="";
   const alt=$("fAlt").value.split("/").map(x=>x.trim()).filter(Boolean);
-  S.mine.push([$("fCat").value,zh,en,ty,ex.includes("___")?ex:"","",alt]);save();
+  S.mine.push([$("fCat").value,zh,en,ty,"","",alt]);save();
   e.target.reset();mine();book();stats();
 });
 $("mine").addEventListener("click",e=>{const k=e.target.dataset.del;if(k==null)return;S.mine.splice(+k,1);save();mine();book();stats()});
