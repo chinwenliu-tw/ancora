@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ancora</title>
-<meta name="claude:search" content="Ancora, a tap-or-type flashcard game for classical music: elements and theory, intervals, Italian tempo and expression markings, forms and genres, voices and instruments, periods and styles, composers and original work titles such as La Campanella and Canon in D. Draw five cards, tap or type the answer, hear it read aloud, and fill a staff with notes as weekly points grow into a symphony. Cards from the Music Monopoly class game are marked and can be studied on their own.">
+<meta name="claude:search" content="Ancora, a classical music review game with four modes: Daily Five flashcards, a 60-second Presto sprint with combo tempo markings, a Who Am I composer guessing game with progressive clues, and ear training for intervals and tempo played in the browser. Covers elements and theory, intervals, Italian tempo and expression markings, forms and genres, voices and instruments, periods and styles, composers and original work titles such as La Campanella and Canon in D. Draw five cards, tap or type the answer, hear it read aloud, and fill a staff with notes as weekly points grow into a symphony. Cards from the Music Monopoly class game are marked and can be studied on their own.">
 <style>
 :root{--paper:#d9e7f1;--paper-2:#f6fafd;--ink:#1c2340;--ink-2:#262f52;--muted:#4d5d6b;--line:#b9cbd9;--amber:#f2b548;--coral:#ec6f4f;--teal:#2f7a6b;--good:#2f7a52;--bad:#b4472c;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
@@ -37,7 +37,7 @@ h1{font-size:55px;line-height:1.05;margin:0 0 4px;letter-spacing:-.01em}
     <p class="eyebrow">Classical Music Terms &amp; Titles</p>
     <h1>Ancora</h1>
     <p class="motto">Ancora imparo · still learning</p>
-    <p class="lede">Flip five cards a day. Each card gives a clue from the repertoire: tap the answer for 1 point, or type it yourself for 3. Every point adds a note to this week's piece.</p>
+    <p class="lede">Flip five cards a day, race the clock in Presto, guess the composer, or train your ears. Every point adds a note to this week's piece. Every point adds a note to this week's piece.</p>
     <div class="stats">
       <div class="stat"><b id="sStreak">0</b>Day streak</div>
       <div class="stat"><b id="sDue">0</b>Due today</div>
@@ -79,6 +79,22 @@ h1{font-size:55px;line-height:1.05;margin:0 0 4px;letter-spacing:-.01em}
 </header>
 
 <style>
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.mode{font-size:18px;font-weight:700;padding:10px 18px;min-height:46px;border-radius:14px;border:2px solid var(--ink);background:var(--paper-2);cursor:pointer}
+.mode[aria-pressed=true]{background:var(--coral);border-color:var(--coral);color:#fff}
+.mode.snd{margin-inline-start:auto;font-size:15px;font-weight:600;border-width:1.5px;background:#fff}
+.mode.snd[aria-pressed=true]{background:#fff;color:var(--ink);border-color:var(--line)}
+.sign{display:block;width:min(340px,100%);height:auto;margin:0 0 10px}
+.sign .st line{stroke:#9fb6c8;stroke-width:1.2}.sign .nh,.sign .fill{fill:var(--ink)}.sign .sm,.sign .bl{stroke:var(--ink);stroke-width:1.6}
+.sign .ln2,.sign .ln3,.sign .ln4{fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round}.sign .ln2{stroke-width:2}.sign .ln3{stroke-width:2.8}.sign .ln4{stroke-width:4}
+.sign .tx{font:700 11px Georgia,serif;fill:var(--ink)}
+.ptop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tempo{font-family:Georgia,serif;font-style:italic;font-size:32px;color:var(--coral)}
+.ptrack{height:8px;border-radius:999px;background:var(--paper);margin:10px 0 18px;overflow:hidden}
+.ptrack div{height:100%;background:var(--coral);transition:width .1s linear}
+.best{font-family:Georgia,serif;font-size:22px!important;color:var(--ink)!important}
+.clues{margin:0 0 16px;padding-inline-start:26px;font-family:Georgia,serif;font-size:clamp(22px,3.4vw,28px);line-height:1.3}
+.clues li{margin:0 0 10px}.clues li:last-child{color:var(--ink)}.clues li:not(:last-child){color:var(--ink-2)}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
 .tab{font-size:17px;font-weight:600;padding:9px 16px;min-height:44px;border-radius:999px;border:1.5px solid var(--ink);background:#fff;cursor:pointer}
 .tab[aria-selected=true]{background:var(--ink);color:#fff}
@@ -158,6 +174,7 @@ h1{font-size:55px;line-height:1.05;margin:0 0 4px;letter-spacing:-.01em}
   <svg id="staff" viewBox="0 0 720 100" aria-hidden="true"></svg>
   <div class="grow-txt"><small>Your piece this week · <span id="wkPts">0</span> pts</small><b id="stage">Silence</b><span id="toNext"></span></div>
 </section>
+<div class="modes" id="modes" role="group" aria-label="Game"></div>
 <div class="tabs" role="tablist" aria-label="Card categories" id="tabs"></div>
 <section class="quiz" id="quiz" aria-live="polite">
   <div id="quizBody"></div>
@@ -320,8 +337,21 @@ const DATA=[
 ["e","A sign that lowers a note by a half step.","flat","flat","B ___ is the black key below B.",""],
 ["e","A sign that cancels a sharp or a flat.","natural","natural","The ___ sign brings back B.",""],
 ["e","One group of beats between two bar lines.","measure","measure","Let's start from ___ twelve.","British: bar.",["bar"]],
-["e","The vertical line that separates measures.","bar line","bar line","Count four beats before each ___.",""],
-["e","Two dots beside a double bar line: go back and play again.","repeat sign","repeat","Go back at the ___ sign.",""],
+["e","Dots beside a double bar line: go back and play again. Dots on the right of a start-repeat mark where to go back to.","repeat sign","repeat","Go back at the ___ sign.",""],
+["e","A single thin line through the staff between measures.","bar line","bar line","","Measures are called bars in British usage."],
+["e","Two thin lines: the end of a section.","double bar line","double bar","","A thin plus a thick line is the final bar line."],
+["e","A thin line and a thick line: the end of the piece.","final bar line","final","","",["final barline","end bar line"]],
+["e","Brackets marked 1. and 2. over the last bars of a repeated section.","first and second endings","endings","","Also called volta brackets: play 1. the first time, skip to 2. the second time.",["volta brackets","first and second ending","volta"]],
+["e","The S-shaped sign that D.S. sends you back to.","segno","segno","","Italian: sign. Say SEN-yoh.",["sign"]],
+["e","A circle with a cross through it: jump here for the ending.","coda sign","coda sign","","Used with D.S. al Coda and D.C. al Coda.",["coda"]],
+["e","A comma above the staff: take a quick breath.","breath mark","breath","","",["breath"]],
+["e","Two slanted lines: a short, complete silence.","caesura","caesura","","Nicknamed railroad tracks. Say seh-ZHOO-rah.",["railroad tracks"]],
+["e","The > mark above or below a note.","accent","accent","","",["accent mark"]],
+["e","A C in place of 4/4.","common time","common time","","",["4/4"]],
+["e","A C with a vertical line: 2/2, two half-note beats.","cut time","cut time","","Italian: alla breve.",["alla breve","2/2"]],
+["e","Go back to the beginning and end at Fine.","D.C. al Fine","al Fine","","Da capo al fine.",["da capo al fine"]],
+["e","Go back to the sign, then jump to the coda at the coda sign.","D.S. al Coda","al Coda","","Dal segno al coda.",["dal segno al coda"]],
+["e","Continue in the same way, for example keep the same articulation.","simile","simile","","Italian: similarly. Say SEE-mee-leh.",["sim."]],
 ["e","A curved line joining two notes of the same pitch into one sound.","tie","tie","The ___ holds the note across the bar line.","A slur joins different pitches."],
 ["e","A curved line over different notes, meaning play them smoothly.","slur","slur","Play the notes under the ___ in one bow.",""],
 ["e","A silence of a set length.","rest","rest","Count the quarter ___ carefully.",""],
@@ -683,7 +713,7 @@ const DATA=[
 ];
 const ALT={};
 // cards that also appear in Music Monopoly
-const MONO=new Set(["dal segno","coda","repeat sign","accelerando","ritardando","da capo","a tempo","fermata","fine","unison","minor second","major second","minor third","major third","perfect fourth","perfect fifth","minor sixth","major sixth","minor seventh","major seventh","octave","classical guitar","harp","violin","viola","cello","double bass","piano","pipe organ","trumpet","French horn","tuba","trombone","flute","clarinet","saxophone","oboe","English horn","bassoon","timpani","tubular bells","vibraphone","xylophone","drum kit","marimba","castanets","guiro","sleigh bells","wind chimes","claves","gong","gamelan","bass clef","solfège","Ut queant laxis","Guido d'Arezzo","opera","Florence","twelve-tone technique","atonality","aleatoric music","neoclassicism","First Viennese School","Singspiel","film score","Johann Sebastian Bach","George Frideric Handel","Ludwig van Beethoven","Franz Schubert","Wolfgang Amadeus Mozart","Claude Debussy","Hector Berlioz","Igor Stravinsky","Joseph Haydn","Arnold Schoenberg","Anton Webern","Carl Maria von Weber","John Cage","John Williams","Brandenburg Concertos","Air on the G String","Das wohltemperierte Klavier","Water Music","The Harmonious Blacksmith","Lascia ch'io pianga","Hallelujah Chorus","Für Elise","Pastoral Symphony","Sonata quasi una fantasia","Die Forelle","Ständchen","Wiegenlied","Heidenröslein","Marche militaire","Rondo alla turca","Eine kleine Nachtmusik","La fille aux cheveux de lin","Arabesque No. 1","Golliwogg's Cakewalk","Rêverie","Symphonie fantastique","Marche au supplice","Songe d'une nuit du sabbat","Les nuits d'été","Petrushka","L'Oiseau de feu","Le Sacre du printemps","Die Zauberflöte","Der Freischütz","Vltava","Erlkönig","4′33″"]);
+const MONO=new Set(["segno","coda sign","D.C. al Fine","D.S. al Coda","first and second endings","final bar line","dal segno","coda","repeat sign","accelerando","ritardando","da capo","a tempo","fermata","fine","unison","minor second","major second","minor third","major third","perfect fourth","perfect fifth","minor sixth","major sixth","minor seventh","major seventh","octave","classical guitar","harp","violin","viola","cello","double bass","piano","pipe organ","trumpet","French horn","tuba","trombone","flute","clarinet","saxophone","oboe","English horn","bassoon","timpani","tubular bells","vibraphone","xylophone","drum kit","marimba","castanets","guiro","sleigh bells","wind chimes","claves","gong","gamelan","bass clef","solfège","Ut queant laxis","Guido d'Arezzo","opera","Florence","twelve-tone technique","atonality","aleatoric music","neoclassicism","First Viennese School","Singspiel","film score","Johann Sebastian Bach","George Frideric Handel","Ludwig van Beethoven","Franz Schubert","Wolfgang Amadeus Mozart","Claude Debussy","Hector Berlioz","Igor Stravinsky","Joseph Haydn","Arnold Schoenberg","Anton Webern","Carl Maria von Weber","John Cage","John Williams","Brandenburg Concertos","Air on the G String","Das wohltemperierte Klavier","Water Music","The Harmonious Blacksmith","Lascia ch'io pianga","Hallelujah Chorus","Für Elise","Pastoral Symphony","Sonata quasi una fantasia","Die Forelle","Ständchen","Wiegenlied","Heidenröslein","Marche militaire","Rondo alla turca","Eine kleine Nachtmusik","La fille aux cheveux de lin","Arabesque No. 1","Golliwogg's Cakewalk","Rêverie","Symphonie fantastique","Marche au supplice","Songe d'une nuit du sabbat","Les nuits d'été","Petrushka","L'Oiseau de feu","Le Sacre du printemps","Die Zauberflöte","Der Freischütz","Vltava","Erlkönig","4′33″"]);
 
 // Advanced clues: repertoire-based prompts, keyed by answer
 const ADV={
@@ -782,7 +812,7 @@ const ADV={
 "flat":"♭: lowers a pitch a half step.",
 "natural":"♮: cancels a sharp or flat.",
 "measure":"The unit between two bar lines; British musicians say bar.",
-"bar line":"The vertical line that divides measures.",
+"bar line":"The single line that divides measures, or bars.",
 "repeat sign":"Dots beside a double bar: go back and play the exposition again.",
 "tie":"A curve joining two notes of the same pitch across a bar line into one sound.",
 "slur":"A curve over different pitches: one bow, one breath, legato.",
@@ -1010,6 +1040,7 @@ const ADV={
 };
 // Close look-alikes: distractors come from the same group first
 const GROUPS=[
+["bar line","double bar line","final bar line","repeat sign","first and second endings","segno","coda sign","fermata","breath mark","caesura","accent","common time","cut time","tie","slur","dotted note","triplet","ledger line","sharp","flat","natural","treble clef","bass clef","D.C. al Fine","D.S. al Coda","simile"],
 ["largo","lento","adagio","grave","andante","moderato","allegretto","allegro","vivace","presto","prestissimo"],
 ["accelerando","ritardando","rallentando","ritenuto","rubato","a tempo","tempo primo","ad libitum","morendo"],
 ["pianissimo","piano","mezzo piano","mezzo forte","forte","fortissimo","fortepiano","sforzando","crescendo","diminuendo","subito","sotto voce"],
@@ -1078,7 +1109,7 @@ const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().re
 let S={box:{},pts:{},days:[],mine:[]};
 try{Object.assign(S,JSON.parse(localStorage.getItem("eng-cards")||"{}"))}catch(e){}
 const save=()=>{try{localStorage.setItem("eng-cards",JSON.stringify(S))}catch(e){}};
-const all=()=>DATA.concat(S.mine).map(a=>{const cat=CAT[a[0]]?a[0]:OLD[a[0]]||"e";return{cat,clue:ADV[a[2]]||a[1],def:ADV[a[2]]?a[1]:"",en:a[2],ty:a[3]||a[2],ex:a[4]||"",note:a[5]||"",alt:a[6]||ALT[a[2]]||[],mono:MONO.has(a[2])&&!(cat==="t"&&a[2]==="piano"),id:(cat==="t"&&a[2]==="piano")?"piano (dynamic)":a[2]}});
+const all=()=>DATA.concat(S.mine).map(a=>{const cat=CAT[a[0]]?a[0]:OLD[a[0]]||"e";return{cat,clue:SIGN[a[2]]?"Name this sign.":ADV[a[2]]||a[1],def:SIGN[a[2]]?(ADV[a[2]]?a[1]+" "+ADV[a[2]]:a[1]):ADV[a[2]]?a[1]:"",en:a[2],ty:a[3]||a[2],ex:a[4]||"",note:a[5]||"",alt:a[6]||ALT[a[2]]||[],mono:MONO.has(a[2])&&!(cat==="t"&&a[2]==="piano"),id:(cat==="t"&&a[2]==="piano")?"piano (dynamic)":a[2]}});
 let cat="all",round=[],i=0,got=0,hinted=false,tries=0,phase="q",opts=[],pick="",res=[],fromStage=0,flip=false;
 const STAGES=[[0,"Silence"],[5,"Motif"],[15,"Phrase"],[30,"Theme"],[50,"Movement"],[80,"Symphony"]];
 const stageOf=p=>STAGES.reduce((k,s,n)=>p>=s[0]?n:k,0);
@@ -1177,7 +1208,7 @@ function render(){
     if(done&&norm(o)===norm(c.en))k+=" ok";else if(o===pick)k+=" no";else if(hinted&&!done&&gone.includes(o))k+=" gone";
     return `<button class="${k}" data-a="tile" ${done||k.includes("gone")?"disabled":""}>${esc(o)}</button>`}).join("");
   body.innerHTML=`${deck()}<div class="meta"><span class="tag">${icon(c.cat)}${cn}</span>${c.mono?`<span class="mono">Music Monopoly</span>`:""}<span class="counts">Card ${i+1} of ${round.length} · ${got} pts</span></div>
-  <h3 class="clue">${esc(c.clue)}</h3>${sent}
+  ${SIGN[c.en]||""}<h3 class="clue">${esc(c.clue)}</h3>${sent}
   <p class="how">Tap the answer <span>+1</span> or type it yourself <span>+3</span></p>
   <div class="tiles">${tiles}</div>
   <form id="qf" class="typed" autocomplete="off"><input class="input" id="ans" type="text" autocapitalize="off" spellcheck="false" aria-label="Type your answer" placeholder="Type the term or title" ${done?"disabled":""}>${done?"":`<button class="btn btn-primary" data-a="check">Submit</button>`}</form>
@@ -1205,14 +1236,14 @@ function check(){
   const c=cur(),a=$("ans"),v=norm(a.value),f=$("fb");
   if(!v){f.className="feedback";f.textContent="Type an answer first, or tap a word.";return}
   const ok=[c.ty,c.en,...c.en.split("/"),...c.alt].some(x=>norm(x)===v);
-  if(ok){score(hinted?2:3);move(true);phase="typed";render();snap()}
+  if(ok){fx(true);score(hinted?2:3);move(true);phase="typed";render();snap()}
   else{tries++;a.classList.remove("shake");void a.offsetWidth;a.classList.add("shake");
     f.className="feedback bad";f.textContent=tries>=2?"Not quite. Tap a word, use a hint, or show the answer.":"Not quite. Try another wording.";a.focus()}
 }
 function tap(o){
   const c=cur();
-  if(norm(o)===norm(c.en)){score(1);move(true);phase="tapped"}
-  else{pick=o;move(false);phase="wrong"}
+  if(norm(o)===norm(c.en)){fx(true);score(1);move(true);phase="tapped"}
+  else{fx(false);pick=o;move(false);phase="wrong"}
   render();snap();
 }
 function showHint(){
@@ -1233,13 +1264,169 @@ $("quizBody").addEventListener("click",e=>{
   else if(a==="next"){i++;start()}
   else if(a==="draw")draw();
 });
-$("tabs").addEventListener("click",e=>{const k=e.target.closest("button")?.dataset.k;if(!k)return;cat=k;tabs();draw()});
+$("tabs").addEventListener("click",e=>{const k=e.target.closest("button")?.dataset.k;if(!k)return;cat=k;tabs();if(mode==="presto")prestoIntro();else draw()});
+// ---------- Signs drawn on a staff ----------
+const SV=(b)=>`<svg class="sign" viewBox="0 0 160 64" aria-hidden="true"><g class="st">${[12,22,32,42,52].map(y=>`<line x1="8" x2="152" y1="${y}" y2="${y}"/>`).join("")}</g>${b}</svg>`;
+const NT=(x,y,up=true)=>`<ellipse cx="${x}" cy="${y}" rx="5.4" ry="4" transform="rotate(-22 ${x} ${y})" class="nh"/><line x1="${up?x+4.9:x-4.9}" y1="${y}" x2="${up?x+4.9:x-4.9}" y2="${up?y-27:y+27}" class="sm"/>`;
+const SIGN={
+"bar line":SV(`${NT(40,37)}${NT(60,32)}<line x1="80" x2="80" y1="12" y2="52" class="bl"/>${NT(100,27)}${NT(120,32)}`),
+"double bar line":SV(`${NT(44,37)}${NT(64,32)}<line x1="84" x2="84" y1="12" y2="52" class="bl"/><line x1="90" x2="90" y1="12" y2="52" class="bl"/>${NT(110,27)}`),
+"final bar line":SV(`${NT(50,37)}${NT(72,32)}${NT(94,42)}<line x1="128" x2="128" y1="12" y2="52" class="bl"/><rect x="133" y="12" width="6" height="40" class="fill"/>`),
+"repeat sign":SV(`${NT(40,37)}${NT(62,32)}${NT(84,27)}<circle cx="114" cy="27" r="2.6" class="fill"/><circle cx="114" cy="37" r="2.6" class="fill"/><line x1="121" x2="121" y1="12" y2="52" class="bl"/><rect x="126" y="12" width="6" height="40" class="fill"/>`),
+"first and second endings":SV(`<path d="M20 8 V2 H76" class="ln2"/><text x="24" y="9" class="tx">1.</text><line x1="76" x2="76" y1="12" y2="52" class="bl"/><circle cx="70" cy="27" r="2.4" class="fill"/><circle cx="70" cy="37" r="2.4" class="fill"/><path d="M84 8 V2 H146" class="ln2"/><text x="88" y="9" class="tx">2.</text>${NT(40,37)}${NT(104,32)}${NT(126,42)}`),
+"segno":`<svg class="sign" viewBox="0 0 160 64" aria-hidden="true"><path d="M92 14 C80 8 66 16 76 28 C86 38 90 48 70 50" class="ln3"/><line x1="64" y1="52" x2="98" y2="10" class="ln2"/><circle cx="67" cy="24" r="3.4" class="fill"/><circle cx="95" cy="38" r="3.4" class="fill"/></svg>`,
+"coda sign":`<svg class="sign" viewBox="0 0 160 64" aria-hidden="true"><ellipse cx="80" cy="32" rx="11" ry="15" class="ln3"/><line x1="80" y1="6" x2="80" y2="58" class="ln2"/><line x1="58" y1="32" x2="102" y2="32" class="ln2"/></svg>`,
+"breath mark":SV(`${NT(54,37)}<path d="M76 6 c6 0 6 6 2 9 M78 6 m0 0" class="ln3"/><circle cx="76" cy="6" r="2.6" class="fill"/>${NT(100,32)}`),
+"caesura":SV(`${NT(54,37)}<line x1="74" y1="26" x2="82" y2="6" class="ln3"/><line x1="82" y1="26" x2="90" y2="6" class="ln3"/>${NT(108,32)}`),
+"accent":SV(`${NT(80,37,false)}<path d="M72 20 L88 24 L72 28" class="ln2"/>`),
+"common time":SV(`<path d="M92 20 C86 12 70 14 70 32 C70 50 86 52 92 44" class="ln4"/>${NT(120,37)}`),
+"cut time":SV(`<path d="M92 20 C86 12 70 14 70 32 C70 50 86 52 92 44" class="ln4"/><line x1="82" y1="6" x2="82" y2="58" class="ln2"/>${NT(120,37)}`),
+"tie":SV(`${NT(56,37)}${NT(104,37)}<path d="M58 44 Q80 56 102 44" class="ln2"/>`),
+"slur":SV(`${NT(44,42)}${NT(68,37)}${NT(92,32)}${NT(116,27)}<path d="M44 50 Q80 66 116 36" class="ln2"/>`),
+"dotted note":SV(`${NT(70,37)}<circle cx="82" cy="37" r="2.4" class="fill"/>`),
+"triplet":SV(`${NT(58,47)}${NT(80,42)}${NT(102,37)}<line x1="63" y1="21" x2="107" y2="11" class="ln4"/><text x="80" y="9" class="tx">3</text>`),
+"ledger line":`<svg class="sign" viewBox="0 0 160 80" aria-hidden="true"><g class="st">${[12,22,32,42,52].map(y=>`<line x1="8" x2="152" y1="${y}" y2="${y}"/>`).join("")}</g><line x1="68" x2="92" y1="62" y2="62" class="bl"/>${NT(80,62)}<line x1="108" x2="132" y1="62" y2="62" class="bl"/><line x1="108" x2="132" y1="72" y2="72" class="bl"/>${NT(120,72)}</svg>`,
+"sharp":SV(`<g class="ln2"><path d="M74 16 V50 M84 13 V47"/></g><path d="M68 29 L90 24 M68 39 L90 34" class="ln4"/>${NT(110,32)}`),
+"flat":SV(`<path d="M74 6 V46 Q94 34 84 29 Q78 26 74 33" class="ln3"/>${NT(104,37)}`),
+"natural":SV(`<path d="M72 12 V42 M88 22 V52" class="ln2"/><path d="M72 30 L88 26 M72 40 L88 36" class="ln4"/>${NT(110,32)}`),
+"treble clef":`<svg class="sign" viewBox="0 0 160 100" aria-hidden="true"><g class="st">${[30,42,54,66,78].map(y=>`<line x1="8" x2="152" y1="${y}" y2="${y}"/>`).join("")}</g><g transform="translate(36 10)"><path d="M41 84 C45 91 52 86 50 78 L42 14 C41 4 51 0 53 11 C55 22 35 31 30 46 C26 60 34 70 45 68 C56 66 58 53 49 49 C40 45 32 53 39 60" class="ln3"/><circle cx="37" cy="83" r="4" class="fill"/></g></svg>`,
+"bass clef":SV(`<path d="M50 20 C56 10 76 10 76 26 C76 42 62 50 48 56" class="ln4"/><circle cx="52" cy="22" r="4.5" class="fill"/><circle cx="86" cy="17" r="2.6" class="fill"/><circle cx="86" cy="27" r="2.6" class="fill"/>`),
+"fermata":SV(`${NT(80,37,false)}<path d="M66 18 A14 12 0 0 1 94 18" class="ln3"/><circle cx="80" cy="15" r="2.6" class="fill"/>`)
+};
+// ---------- sound ----------
+let AC=null;
+const actx=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}};
+function tone(f,t0,d=0.9,v=0.22){const c=actx();if(!c)return;const t=c.currentTime+t0;[[1,1],[2,.35],[3,.12]].forEach(([m,a])=>{const o=c.createOscillator(),g=c.createGain();o.type=m===1?"triangle":"sine";o.frequency.value=f*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*a,t+0.012);g.gain.exponentialRampToValueAtTime(0.0008,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+0.05)})}
+function click(t0,acc){const c=actx();if(!c)return;const t=c.currentTime+t0,o=c.createOscillator(),g=c.createGain();o.type="square";o.frequency.value=acc?1760:1100;g.gain.setValueAtTime(acc?.25:.15,t);g.gain.exponentialRampToValueAtTime(0.0008,t+0.05);o.connect(g).connect(c.destination);o.start(t);o.stop(t+0.06)}
+const fx=ok=>{if(S.sound===false)return;ok?(tone(523.25,0,.35,.15),tone(783.99,.09,.5,.15)):(tone(185,0,.35,.18),tone(196,0,.35,.18))};
+// ---------- modes ----------
+let mode="daily";
+const MODES=[["daily","Daily Five"],["presto","Presto"],["who","Who Am I?"],["ear","Ear Training"]];
+function modebar(){
+  $("modes").innerHTML=MODES.map(([k,v])=>`<button class="mode" data-md="${k}" aria-pressed="${k===mode}">${v}</button>`).join("")+`<button class="mode snd" data-md="sound" aria-pressed="${S.sound!==false}">Sound ${S.sound===false?"off":"on"}</button>`;
+  $("tabs").style.display=(mode==="daily"||mode==="presto")?"":"none";
+}
+function flipIn(){const b=$("quizBody");b.classList.remove("in");void b.offsetWidth;b.classList.add("in")}
+function setMode(m){
+  if(P.timer){clearInterval(P.timer);P.timer=null}
+  mode=m;modebar();
+  if(m==="daily"){if(round.length)render();else draw()}
+  else if(m==="presto")prestoIntro();
+  else if(m==="who")whoStart();
+  else if(m==="ear")earIntro();
+}
+$("modes").addEventListener("click",e=>{const k=e.target.closest("button")?.dataset.md;if(!k)return;if(k==="sound"){S.sound=S.sound===false;save();modebar();return}setMode(k)});
+function markCard(c,ok){const b=S.box[c.id]?S.box[c.id].b:0,nb=ok?Math.min(b+1,IV.length-1):0;S.box[c.id]={b:nb,due:addDays(ok?IV[nb]:0)};save();stats()}
+function earn(n){S.pts[wk()]=(S.pts[wk()]||0)+n;if(!S.days.includes(day()))S.days.push(day());save();stats()}
+// Presto
+const P={timer:null};
+const TEMPI=[[0,"Andante"],[3,"Allegro"],[6,"Vivace"],[9,"Presto"],[12,"Prestissimo"]];
+const tempoOf=k=>TEMPI.reduce((a,t)=>k>=t[0]?t[1]:a,"Andante");
+function prestoIntro(){
+  $("quiz").style.setProperty("--accent","var(--coral)");
+  $("quizBody").innerHTML=`<div class="summary"><h2>Presto</h2><p>60 seconds. Tap as many right answers as you can. Every 3 in a row raises the tempo and the multiplier; a miss costs 3 seconds.</p><p class="best">Your best: ${S.presto||0}</p><button class="btn btn-primary" data-m="pgo">Start</button></div>`;flipIn();
+}
+function prestoGo(){
+  const pool=all().filter(c=>cat==="all"||(cat==="mono"?c.mono:c.cat===cat));
+  Object.assign(P,{pool,left:60,score:0,combo:0,maxc:0,right:0,end:Date.now()+60000});
+  prestoNext();
+  P.timer=setInterval(()=>{P.left=Math.max(0,(P.end-Date.now())/1000);const b=$("pbar");if(b)b.style.width=(P.left/60*100)+"%";const t=$("ptime");if(t)t.textContent=Math.ceil(P.left);if(P.left<=0)prestoEnd()},100);
+}
+function prestoNext(){
+  P.c=P.pool[Math.floor(Math.random()*P.pool.length)];P.o=makeOpts(P.c);const c=P.c,m=1+Math.min(4,Math.floor(P.combo/3));
+  $("quiz").style.setProperty("--accent",CAT[c.cat][1]);
+  $("quizBody").innerHTML=`<div class="ptop"><span class="tempo">${tempoOf(P.combo)}</span><span class="counts"><b id="ptime">${Math.ceil(P.left)}</b>s · ${P.score} pts · ×${m}</span></div><div class="ptrack"><div id="pbar" style="width:${P.left/60*100}%"></div></div>
+  ${SIGN[c.en]?SIGN[c.en]:""}<h3 class="clue">${esc(SIGN[c.en]?"Name this sign.":c.clue)}</h3><div class="tiles">${P.o.map(o=>`<button class="tile" data-m="ptap">${esc(o)}</button>`).join("")}</div><p class="feedback" id="pfb">${P.combo>=3?`${P.combo} in a row!`:""}</p>`;
+}
+function prestoTap(b){
+  const c=P.c,ok=norm(b.textContent)===norm(c.en);fx(ok);
+  if(ok){P.combo++;P.right++;P.maxc=Math.max(P.maxc,P.combo);P.score+=10*(1+Math.min(4,Math.floor((P.combo-1)/3)));b.classList.add("ok");earn(1);if(S.box[c.id]?.due<=day())markCard(c,true)}
+  else{P.combo=0;P.end-=3000;b.classList.add("no");markCard(c,false);document.querySelectorAll("#quizBody .tile").forEach(t=>{if(norm(t.textContent)===norm(c.en))t.classList.add("ok")})}
+  document.querySelectorAll("#quizBody .tile").forEach(t=>t.disabled=true);
+  setTimeout(()=>{if(P.timer)prestoNext()},ok?260:900);
+}
+function prestoEnd(){
+  clearInterval(P.timer);P.timer=null;const nb=P.score>(S.presto||0);if(nb){S.presto=P.score;save()}
+  const txt=`Ancora · Presto: ${P.score} points, ${P.right} right, best streak ${P.maxc}${nb?" (new best)":""}`;
+  $("quizBody").innerHTML=`<div class="summary"><h2>${nb?"New best!":"Time!"}</h2><p>${P.score} points · ${P.right} right · best streak ${P.maxc} · reached ${tempoOf(P.maxc)}</p><p class="best">Your best: ${S.presto}</p><div class="actions"><button class="btn btn-primary" data-m="pgo">Play again</button><button class="btn btn-ghost" data-m="pshare" data-t="${esc(txt)}">Copy my score</button></div><p class="feedback" id="pfb"></p></div>`;flipIn();
+}
+// Who Am I?
+const ERA={"Guido d'Arezzo":"before 1750","Joseph Haydn":"the Classical era","Hector Berlioz":"the Romantic era","Bedřich Smetana":"the Romantic era, far from Vienna and Paris","Georges Bizet":"the late 19th and early 20th centuries","Arnold Schoenberg":"the 20th century"};
+function whoClues(c){
+  const g=GROUPS.find(x=>x.includes(c.en))||[],era=ERA[g[0]]||"";
+  const sur=c.en.includes("Strauss")?c.en.split(" ")[0]+" Strauss":c.en.includes("Schumann")?"Schumann":c.ty.replace(/^(Robert|Clara|Richard) /,"");
+  const works=DATA.filter(a=>a[0]==="w"&&(a[1].includes(sur+"'")||a[1].includes(sur+" ")||(sur==="Schumann"&&c.en.startsWith("Robert")&&a[1].includes("Schumann")))).filter(a=>!(sur.endsWith("Strauss")&&!a[1].includes(sur))).map(a=>a[2]);
+  const cl=[];
+  if(works[0])cl.push(`I wrote ${works[0]}.`);else if(era)cl.push(`I lived in ${era}.`);
+  if(works[1])cl.push(`${era?`I belong to ${era}. `:""}I also wrote ${works[1]}.`);else if(era&&works[0])cl.push(`I belong to ${era}.`);
+  cl.push(c.clue);
+  return cl;
+}
+const W={};
+function whoStart(){
+  const cs=sh(all().filter(c=>c.cat==="n")).slice(0,5);
+  Object.assign(W,{list:cs,i:0,got:0});whoCard();
+}
+function whoCard(){
+  if(W.i>=W.list.length){$("quizBody").innerHTML=`<div class="summary"><h2>Who Am I? · done</h2><p>${W.got} points from 5 composers. Fewer clues, more points: 5, 3, then 1.</p><button class="btn btn-primary" data-m="wgo">Five more</button></div>`;flipIn();return}
+  const c=W.list[W.i];Object.assign(W,{c,cl:whoClues(c),n:1,done:false,o:makeOpts(c)});$("quiz").style.setProperty("--accent",CAT.n[1]);whoRender();flipIn();
+}
+function whoRender(){
+  const c=W.c,pts=[5,3,1][W.n-1];
+  $("quizBody").innerHTML=`<div class="meta"><span class="tag">${icon("n")}Who Am I?</span><span class="counts">Composer ${W.i+1} of 5 · ${W.got} pts</span></div>
+  <ol class="clues">${W.cl.slice(0,W.n).map(x=>`<li>${esc(x)}</li>`).join("")}</ol>
+  <p class="how">${W.done?"":`Guess now for <span>+${pts}</span>`}</p>
+  <div class="tiles">${W.o.map(o=>`<button class="tile${W.done&&norm(o)===norm(c.en)?" ok":""}${W.wrong?.includes(o)?" no":""}" data-m="wtap" ${W.done||W.wrong?.includes(o)?"disabled":""}>${esc(o)}</button>`).join("")}</div>
+  <div class="actions">${W.done?`<button class="btn btn-ghost" data-m="wsay">Listen</button><button class="btn btn-primary" data-m="wnext">${W.i+1>=W.list.length?"See results":"Next composer"}</button>`:W.n<W.cl.length?`<button class="btn btn-ghost" data-m="wmore">Another clue</button>`:""}</div>
+  <p class="feedback ${W.fb?W.fb[0]:""}">${W.fb?esc(W.fb[1]):""}</p>${W.done&&c.note?`<p class="note">${esc(c.note)}</p>`:""}`;
+}
+function whoTap(o){
+  const c=W.c;W.wrong=W.wrong||[];
+  if(norm(o)===norm(c.en)){const p=[5,3,1][W.n-1];W.got+=p;earn(p);markCard(c,true);fx(true);W.done=true;W.fb=["good",`Yes: ${c.en}. +${p}`]}
+  else{fx(false);W.wrong.push(o);if(W.n<W.cl.length){W.n++;W.fb=["bad","Not me. Here is another clue."]}else{W.done=true;markCard(c,false);W.fb=["bad",`It was ${c.en}.`]}}
+  whoRender();
+}
+// Ear training
+const IVS=[["unison",0],["minor second",1],["major second",2],["minor third",3],["major third",4],["perfect fourth",5],["tritone",6],["perfect fifth",7],["minor sixth",8],["major sixth",9],["minor seventh",10],["major seventh",11],["octave",12]];
+const TMP=[["largo",50],["adagio",70],["andante",88],["moderato",108],["allegro",138],["presto",184]];
+const E={kind:"int"};
+function earIntro(){
+  $("quiz").style.setProperty("--accent","var(--teal)");
+  $("quizBody").innerHTML=`<div class="summary"><h2>Ear Training</h2><p>Listen, then name what you hear. Eight questions a round, 2 points each.</p><div class="actions"><button class="btn btn-primary" data-m="ego" data-k="int">Intervals</button><button class="btn btn-primary" data-m="ego" data-k="tmp">Tempo markings</button></div><p class="note">Tempo questions use typical metronome speeds; composers' markings are never exact numbers.</p></div>`;flipIn();
+}
+function earGo(k){Object.assign(E,{kind:k,i:0,got:0});earQ()}
+function earQ(){
+  if(E.i>=8){$("quizBody").innerHTML=`<div class="summary"><h2>Round complete</h2><p>${E.got} of 16 points.</p><div class="actions"><button class="btn btn-primary" data-m="ego" data-k="${E.kind}">Again</button><button class="btn btn-ghost" data-m="ego" data-k="${E.kind==="int"?"tmp":"int"}">Switch to ${E.kind==="int"?"tempo":"intervals"}</button></div></div>`;flipIn();return}
+  if(E.kind==="int"){const k=Math.floor(Math.random()*IVS.length),near=sh(IVS.filter((x,j)=>j!==k&&Math.abs(j-k)<=3)).slice(0,3);E.a=IVS[k];E.o=sh(near.concat([IVS[k]])).map(x=>x[0]);E.root=220*2**((Math.floor(Math.random()*8)+3)/12)}
+  else{const k=Math.floor(Math.random()*TMP.length),near=sh(TMP.filter((x,j)=>j!==k&&Math.abs(j-k)<=2)).slice(0,3);E.a=TMP[k];E.o=sh(near.concat([TMP[k]])).map(x=>x[0])}
+  E.done=false;E.fb=null;earRender();flipIn();setTimeout(earPlay,300);
+}
+function earPlay(){
+  if(E.kind==="int"){const r=E.root,t=r*2**(E.a[1]/12);tone(r,0,1.1);tone(t,0.8,1.1);tone(r,1.8,1.6,.16);tone(t,1.8,1.6,.16)}
+  else{const s=60/E.a[1];for(let j=0;j<8;j++)click(j*s,j%4===0)}
+}
+function earRender(){
+  $("quizBody").innerHTML=`<div class="meta"><span class="tag">${icon("m")}${E.kind==="int"?"Interval":"Tempo"}</span><span class="counts">${E.i+1} of 8 · ${E.got} pts</span></div>
+  <h3 class="clue">${E.kind==="int"?"Which interval is this? Melodic, then harmonic.":"Which tempo marking fits this beat?"}</h3>
+  <div class="actions" style="margin:0 0 16px"><button class="btn btn-ghost" data-m="eplay">Play again</button></div>
+  <div class="tiles">${E.o.map(o=>`<button class="tile${E.done&&o===E.a[0]?" ok":""}${E.pick===o&&E.done&&o!==E.a[0]?" no":""}" data-m="etap" ${E.done?"disabled":""}>${esc(o)}</button>`).join("")}</div>
+  <p class="feedback ${E.fb?E.fb[0]:""}">${E.fb?esc(E.fb[1]):""}</p>${E.done?`<div class="actions"><button class="btn btn-primary" data-m="enext">${E.i+1>=8?"See results":"Next"}</button></div>`:""}`;
+}
+function earTap(o){E.pick=o;E.done=true;const ok=o===E.a[0];fx(ok);if(ok){E.got+=2;earn(2)}E.fb=ok?["good",`Yes: ${E.a[0]}${E.kind==="tmp"?`, about ${E.a[1]} beats a minute`:`, ${E.a[1]} half steps`}.`]:["bad",`It was ${E.a[0]}${E.kind==="tmp"?`, about ${E.a[1]} beats a minute`:`, ${E.a[1]} half steps`}.`];earRender()}
+$("quizBody").addEventListener("click",e=>{
+  const b=e.target.closest("button"),m=b?.dataset.m;if(!m)return;
+  if(m==="pgo")prestoGo();else if(m==="ptap")prestoTap(b);
+  else if(m==="pshare"){const t=b.dataset.t;navigator.clipboard?.writeText(t).then(()=>{$("pfb").textContent="Copied. Paste it in your class group."},()=>{$("pfb").textContent=t})}
+  else if(m==="wgo")whoStart();else if(m==="wtap")whoTap(b.textContent);else if(m==="wmore"){W.n++;W.fb=null;whoRender()}else if(m==="wnext"){W.i++;W.wrong=[];W.fb=null;whoCard()}else if(m==="wsay")speak(W.c.en);
+  else if(m==="ego")earGo(b.dataset.k);else if(m==="eplay")earPlay();else if(m==="etap")earTap(b.textContent);else if(m==="enext"){E.i++;earQ()}
+});
+
 
 function book(){
   const q=$("search").value.trim().toLowerCase(),cs=all(),ls=cs.filter(c=>!q||[c.en,c.clue,c.def,c.note,c.alt.join(" "),CAT[c.cat][0]].join(" ").toLowerCase().includes(q));
   $("count").textContent=`Showing ${ls.length} of ${cs.length} cards`;
   $("grid").innerHTML=ls.length?ls.map(c=>`<article class="item"><span class="chip ${c.cat}">${CAT[c.cat][0]}</span>${c.mono?` <span class="chip mono">Music Monopoly</span>`:""}
-    <p class="term">${esc(c.en)}</p><p class="mean">${esc(c.def||c.clue)}</p>
+    ${SIGN[c.en]?SIGN[c.en]:""}<p class="term">${esc(c.en)}</p><p class="mean">${esc(c.def||c.clue)}</p>
     ${c.def?`<p class="ex">${esc(c.clue)}</p>`:""}
     ${c.alt.length?`<p class="more">Also: ${c.alt.map(esc).join(" / ")}</p>`:""}
     ${c.note?`<p class="more">${esc(c.note)}</p>`:""}</article>`).join("")
@@ -1265,7 +1452,7 @@ $("copy").addEventListener("click",async()=>{
 
 function snap(){window.claude?.hot?.snapshot?.(()=>({cat,round,i,got,phase,hinted,opts,pick,res,gone,fromStage}))}
 function boot(d){
-  tabs();stats();book();mine();
+  tabs();modebar();stats();book();mine();
   if(d&&d.round&&d.round.length&&d.round.every(id=>all().some(c=>c.id===id))){({cat="all",round,i=0,got=0,phase="q",opts=[],pick="",res=[],gone=[],fromStage=0}=d);hinted=!!d.hinted;tabs();if(i<round.length&&!opts.length)opts=makeOpts(cur());render()}else draw();
 }
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
