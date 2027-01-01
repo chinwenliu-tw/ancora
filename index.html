@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ancora</title>
+<meta name="claude:search" content="Ancora, a tap-or-type English flashcard game for teaching in English: classroom phrases, commonly mistaken usage and Western classical music terms. Draw five cards, type the missing word or a whole sentence for points, hear each answer read aloud, and cards you miss come back sooner. White flip cards with a coloured top edge on a pale blue page, a drawing of a grand piano and violin, a staff that fills with notes as weekly points grow into a symphony, a searchable card book and a form to add your own cards.">
+<style>
+:root{--paper:#d9e7f1;--paper-2:#f6fafd;--ink:#1c2340;--ink-2:#262f52;--muted:#4d5d6b;--line:#b9cbd9;--amber:#f2b548;--coral:#ec6f4f;--teal:#2f7a6b;--good:#2f7a52;--bad:#b4472c;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:19px/1.5 "Avenir Next","Segoe UI",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,.serif{font-family:Georgia,"Times New Roman",serif;font-weight:400}
+button,input,select{font:inherit;color:inherit}
+.btn:focus-visible,.tab:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,.alt:focus-visible{outline:3px solid #1f5f73;outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:48px 24px 72px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.hero{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:24px}
+.hero>div{flex:1 1 300px}
+.eyebrow{font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:#1f5f73;font-weight:700;margin:0 0 10px}
+h1{font-size:55px;line-height:1.05;margin:0 0 4px;letter-spacing:-.01em}
+.motto{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:21px;color:var(--ink-2);margin:0 0 12px}
+.lede{margin:0;color:var(--ink-2);max-width:560px}
+.hero-art{width:min(380px,100%);height:auto;flex:0 0 auto}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0 0;max-width:380px}
+.stat{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:6px 12px;font-size:14px;line-height:1.3;color:var(--muted)}
+.stat b{display:block;font-size:24px;color:var(--ink);line-height:1.2;font-variant-numeric:tabular-nums}
+</style>
+<header class="hero">
+  <div>
+    <p class="eyebrow">Music &amp; Classroom English</p>
+    <h1>Ancora</h1>
+    <p class="motto">Ancora imparo · still learning</p>
+    <p class="lede">Flip five cards a day. Tap the right word for 1 point, or type it yourself for 3. Every point adds a note to this week's piece.</p>
+    <div class="stats">
+      <div class="stat"><b id="sStreak">0</b>Day streak</div>
+      <div class="stat"><b id="sDue">0</b>Due today</div>
+      <div class="stat"><b id="sDone">0</b>Mastered</div>
+    </div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 340 170" role="img" aria-label="A grand piano and a violin">
+    <rect x="0" y="0" width="340" height="170" rx="22" fill="#fff" stroke="#1c2340" stroke-width="2"/>
+    <g stroke="#1c2340" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M34 124 L34 66 L150 66 C176 66 188 58 200 44 C210 32 226 30 234 40 C242 50 238 66 226 76 C212 88 206 102 206 124 Z" fill="#1c2340"/>
+      <path d="M40 70 L40 118 L198 118 C200 100 206 88 220 76 C230 66 232 52 226 44" fill="none" stroke="#f2b548" stroke-width="1.2"/>
+      <path d="M34 66 L112 20 L150 66" fill="#262f52"/>
+      <line x1="112" y1="20" x2="120" y2="66" stroke-width="2.5"/>
+      <rect x="22" y="112" width="52" height="14" rx="2" fill="#fff"/>
+      <path d="M30 112v8M38 112v8M50 112v8M58 112v8M66 112v8" stroke-width="3"/>
+      <path d="M50 124 V150 M190 124 V150" stroke-width="5"/>
+      <path d="M44 150h12M184 150h12" stroke-width="3"/>
+      <path d="M112 124 l-6 18 h12 z" fill="#f2b548"/>
+    </g>
+    <g transform="translate(276 98) rotate(14) scale(.84)" stroke="#1c2340" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M0 -60 C14 -60 20 -52 20 -40 C20 -30 12 -26 12 -18 C12 -10 24 -6 24 10 C24 30 12 38 0 38 C-12 38 -24 30 -24 10 C-24 -6 -12 -10 -12 -18 C-12 -26 -20 -30 -20 -40 C-20 -52 -14 -60 0 -60 Z" fill="#ec6f4f"/>
+      <path d="M-3 -104 V-6 H3 V-104 Z" fill="#1c2340"/>
+      <circle cx="0" cy="-110" r="6" fill="#ec6f4f"/>
+      <path d="M-9 -8 c-4 6 4 12 0 20 M9 -8 c4 6 -4 12 0 20" fill="none" stroke-width="2"/>
+      <line x1="-8" y1="14" x2="8" y2="14" stroke-width="3.5"/>
+      <path d="M-5 22 L5 22 L2 36 L-2 36 Z" fill="#1c2340"/>
+    </g>
+    <g stroke="#1c2340" stroke-linecap="round">
+      <line x1="318" y1="156" x2="326" y2="30" stroke-width="3"/>
+      <line x1="324" y1="154" x2="331" y2="40" stroke="#f2b548" stroke-width="1.5"/>
+      <path d="M326 30 l4 -4" stroke-width="3"/>
+    </g>
+    <g fill="#2f7a6b" stroke="#1c2340" stroke-width="1.5">
+      <ellipse cx="236" cy="34" rx="6" ry="4.5" transform="rotate(-20 236 34)"/>
+      <ellipse cx="256" cy="26" rx="6" ry="4.5" transform="rotate(-20 256 26)"/>
+      <path d="M241 33 V12 L261 6 V25" fill="none" stroke-width="2"/>
+    </g>
+  </svg>
+</header>
+
+<style>
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.tab{font-size:17px;font-weight:600;padding:9px 16px;min-height:44px;border-radius:999px;border:1.5px solid var(--ink);background:#fff;cursor:pointer}
+.tab[aria-selected=true]{background:var(--ink);color:#fff}
+.quiz{--accent:var(--coral);background:#fff;border:2px solid var(--ink);border-top:10px solid var(--accent);border-radius:24px;padding:30px 34px;position:relative;overflow:hidden}
+.deck{display:flex;gap:6px;margin:0 0 18px}
+.deck span{flex:1;max-width:46px;height:10px;border-radius:999px;background:var(--paper);border:1px solid var(--line)}
+.deck .cur{background:var(--amber);border-color:var(--ink)}.deck .ok{background:var(--teal);border-color:var(--teal)}.deck .miss{background:var(--coral);border-color:var(--coral)}
+#quizBody.in{animation:flip .45s ease-out}
+@keyframes flip{from{transform:perspective(900px) rotateY(70deg);opacity:0}to{transform:none;opacity:1}}
+.how{font-size:16px;color:var(--muted);margin:0 0 10px}
+.how span{font-weight:700;color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.tile{font-size:19px;font-weight:600;min-height:52px;padding:10px 14px;border-radius:14px;background:var(--paper-2);border:1.5px solid var(--line);cursor:pointer;transition:transform .12s}
+.tile:hover:not(:disabled){border-color:var(--ink);transform:translateY(-2px)}
+.tile:focus-visible{outline:3px solid #1f5f73;outline-offset:2px}
+.tile.ok{background:#d3ebe5;border-color:var(--teal);color:#1f5a4e}
+.tile.no{background:#fbdcd2;border-color:var(--coral);color:var(--bad);text-decoration:line-through}
+.tile.gone{opacity:.25}
+.tile:disabled{cursor:default}
+.typed{display:flex;gap:10px}
+.typed .input{flex:1}
+.grew{font-family:Georgia,serif;font-size:24px!important;color:var(--ink)!important}
+@media (max-width:480px){.tiles{grid-template-columns:1fr}.typed{flex-wrap:wrap}.typed .btn{width:100%}}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.tag{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--amber);padding:5px 12px;border-radius:999px}
+.tag svg{width:15px;height:15px}
+.counts{font-size:17px;color:var(--ink-2);font-weight:600;font-variant-numeric:tabular-nums}
+.clue{font-size:43px;line-height:1.15;margin:0 0 14px}
+.sentence{font-size:25px;color:var(--ink);margin:0 0 26px}
+.blank{display:inline-block;min-width:110px;border-bottom:3px solid var(--coral)}
+.filled{color:var(--good);font-weight:700;border-bottom:3px solid #8fd3a8;padding:0 4px}
+.input{display:block;width:100%;font-size:20px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.input.shake{border-color:var(--bad);animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.btn{font-size:18px;font-weight:700;border-radius:999px;padding:12px 22px;min-height:44px;cursor:pointer;border:1px solid transparent}
+.btn-primary{background:var(--coral);color:#fff}
+.btn-primary:hover{background:#dd5d3f}
+.btn-ghost{background:transparent;border-color:var(--line)}
+.btn-ghost:hover{border-color:var(--ink)}
+.btn-good{background:var(--teal);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.hint{margin:14px 0 0;color:#1f5f73;font-size:19px;letter-spacing:.06em;min-height:1em}
+.feedback{min-height:26px;margin:16px 0 0;font-size:18px;color:var(--ink-2)}
+.feedback.good{color:var(--good)}.feedback.bad{color:var(--bad)}
+.answer{border-top:2px dashed var(--line);margin-top:18px;padding-top:16px}
+.answer .main{font-family:Georgia,serif;font-size:28px;margin:0}
+.also{font-size:15px;color:var(--muted);margin:12px 0 6px}
+.alts{display:flex;flex-wrap:wrap;gap:8px}
+.alt{font-size:16px;background:var(--paper-2);border:1px solid var(--line);border-radius:999px;padding:6px 14px;min-height:40px;cursor:pointer;text-align:start}
+.alt:hover{border-color:var(--ink)}
+.note{color:var(--muted);font-size:17px;margin:10px 0 0}
+.summary h2{font-size:43px;margin:0 0 8px}
+.summary p{margin:0 0 20px;color:var(--ink-2);font-size:22px}
+.footnote{font-size:17px;color:var(--muted);margin:14px 2px 0}
+@media (max-width:640px){.wrap{padding:32px 16px 56px}h1{font-size:43px}.quiz{padding:24px 20px}.clue{font-size:34px}.sentence{font-size:23px}.actions .btn{flex:1 1 auto}}
+</style>
+<style>
+.grow{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:16px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:12px 20px;margin:0 0 22px}
+.grow svg{width:100%;height:auto;display:block}
+.grow svg .ln{stroke:#9fb6c8;stroke-width:1.2}
+.grow svg .bar{stroke:#1c2340;stroke-width:1.4}.grow svg .bar.end{stroke-width:4}
+.grow svg ellipse{fill:var(--ink)}.grow svg ellipse.open{fill:#fff;stroke:var(--ink);stroke-width:2.2}.grow svg .new ellipse.open{fill:#fff;stroke:var(--coral)}.grow svg .flag{fill:none;stroke:var(--ink);stroke-width:2.4}.grow svg .new .flag{stroke:var(--coral)}.grow svg .dot{fill:var(--ink)}.grow svg .new .dot{fill:var(--coral)}.grow svg .stem{stroke:var(--ink);stroke-width:1.6}
+.grow svg .new ellipse{fill:var(--coral)}.grow svg .new .stem{stroke:var(--coral)}
+.grow svg .clef path{fill:none;stroke:var(--ink);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}.grow svg .clef circle{fill:var(--ink)}
+.grow svg .sharp path{stroke:var(--ink);stroke-width:1.5}.grow svg .sharp .thick{stroke-width:3.6}
+.grow svg .ts{font:700 27px Georgia,serif;fill:var(--ink)}
+.grow-txt{text-align:end}
+.grow-txt small{display:block;font-size:14px;color:var(--muted)}
+.grow-txt b{font-family:Georgia,serif;font-weight:400;font-size:30px;line-height:1.1;display:block}
+.grow-txt span{font-size:15px;color:var(--muted)}
+@media (max-width:640px){.grow{grid-template-columns:1fr}.grow-txt{text-align:start}}
+</style>
+<section class="grow" aria-label="This week's progress">
+  <svg id="staff" viewBox="0 0 720 100" aria-hidden="true"></svg>
+  <div class="grow-txt"><small>Your piece this week · <span id="wkPts">0</span> pts</small><b id="stage">Silence</b><span id="toNext"></span></div>
+</section>
+<div class="tabs" role="tablist" aria-label="Card categories" id="tabs"></div>
+<section class="quiz" id="quiz" aria-live="polite">
+  <div id="quizBody"></div>
+</section>
+<p class="footnote">Starter cards were written by Claude. Add the phrases you keep forgetting in the section below.</p>
+
+<style>
+.book{margin-top:64px}
+.book-head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.book-head h2{font-size:36px;margin:0}
+.search{font-size:19px;width:100%;background:var(--paper-2);border:1px solid var(--line);border-radius:14px;padding:13px 16px}
+.count{font-size:17px;color:var(--muted);margin:12px 2px 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
+.item{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:16px 18px}
+.item .term{font-family:Georgia,serif;font-size:25px;margin:0 0 2px;line-height:1.2}
+.item .mean{margin:0 0 8px;color:var(--muted);font-size:18px}
+.item .ex{margin:0;font-size:18px;color:var(--ink-2);font-style:italic}
+.item .more{margin:8px 0 0;font-size:15px;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 10px;margin-bottom:8px;background:#f7e2b4;color:#6b4a16}
+.chip.c{background:#d3ebe5;color:#1f5a4e}.chip.n{background:#d6e6ee;color:#1f5f73}.chip.m{background:#fbdcd2;color:#8a3520}
+.empty{grid-column:1/-1;color:var(--muted);padding:24px 0;text-align:center}
+</style>
+<section class="book">
+  <div class="book-head"><h2>Flashcard book</h2><span class="footnote" style="margin:0">Quick review before class</span></div>
+  <input class="search" id="search" type="search" placeholder="Search, e.g. due, team up, crescendo" aria-label="Search cards">
+  <p class="count" id="count"></p>
+  <div class="grid" id="grid"></div>
+</section>
+
+<style>
+details.add{margin-top:36px;background:var(--paper-2);border:1px solid var(--line);border-radius:16px;padding:16px 20px}
+details.add summary{cursor:pointer;font-weight:700;font-size:19px;list-style:none;min-height:32px}
+details.add summary::-webkit-details-marker{display:none}
+details.add summary::after{content:" +";color:#8a5a1c}
+details.add[open] summary::after{content:" –"}
+.intro{font-size:16px;color:var(--muted);margin:10px 0 0}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:16px}
+.form label{font-size:16px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+.form input,.form select{font-size:16px;font-weight:400;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+.mine{display:flex;flex-direction:column;gap:6px;margin-top:16px}
+.mine div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:16px}
+.mine button{min-height:36px;padding:4px 12px;font-size:15px}
+#out{width:100%;min-height:90px;margin-top:10px;border-radius:12px;border:1px solid var(--line);padding:10px;font-size:13px;display:none}
+</style>
+<details class="add">
+  <summary>Add your own card</summary>
+  <p class="intro">Your cards are saved in this browser only. Tap Copy my cards and paste the result to Claude to build them into the site for every device.</p>
+  <form class="form" id="f">
+    <label>Prompt (situation or definition)<input id="fZh" required maxlength="160" placeholder="e.g. Ask students to clap in time with the music."></label>
+    <label>Answer<input id="fEn" required maxlength="120" placeholder="e.g. Clap along to the beat."></label>
+    <label>Keyword to type (optional)<input id="fTy" maxlength="60" placeholder="e.g. along"></label>
+    <label>Example with ___ for the keyword (optional)<input id="fEx" maxlength="200" placeholder="e.g. Clap ___ to the beat."></label>
+    <label>Other ways to say it, separated by / (optional)<input id="fAlt" maxlength="300" placeholder="e.g. Clap with the beat. / Keep the beat by clapping."></label>
+    <label>Category<select id="fCat"><option value="c">Classroom Phrases</option><option value="u">Commonly Mistaken</option><option value="m">Music Terms</option><option value="n">Composers &amp; Names</option></select></label>
+    <div><button class="btn btn-primary" type="submit">Save card</button></div>
+  </form>
+  <div class="mine" id="mine"></div>
+  <div class="actions"><button class="btn btn-ghost" id="copy" type="button">Copy my cards</button><span id="copied" class="footnote" style="margin:auto 0"></span></div>
+  <textarea id="out" readonly aria-label="My card data"></textarea>
+</details>
+
+</div>
+
+<script>
+{
+// [category, prompt, answer, keyword to type, example (___ = blank), note]
+const DATA=[
+["c","Before class: check who is here.","take attendance","attendance","Let me take ___ first.",""],
+["c","Tell students which page to open in the book.","Please turn to page 25.","turn","Please ___ to page 25.",""],
+["c","Ask students to form teams of four.","Get into groups of four.","groups","Get into ___ of four.",""],
+["c","Tell students to give you their assignment.","hand in / turn in your assignment","hand in","Please ___ your assignment by Friday.","Turn in is more common in American English."],
+["c","Tell students the last day to submit is next Monday.","The assignment is due next Monday.","due","The assignment is ___ next Monday.","Due is an adjective; deadline is a noun, not a verb."],
+["c","Explain how much attendance matters for the grade.","Attendance counts for 20% of your grade.","counts for","Attendance ___ 20% of your grade.",""],
+["c","Give the class a short rest in the middle.","Let's take a ten-minute break.","break","Let's take a ten-minute ___.","Ten-minute has a hyphen, and minute has no s."],
+["c","Begin the lesson.","Let's get started.","started","OK everyone, let's get ___.",""],
+["c","Check whether anyone is confused at this point.","Any questions so far?","so far","Any questions ___?",""],
+["c","You didn't hear what a student said.","Could you say that again?","again","Sorry, could you say that ___?",""],
+["c","A student is answering too quietly.","Could you speak up a little?","speak up","Could you ___ a little?",""],
+["c","The class is noisy and you need everyone to listen.","Could I have your attention, please?","attention","Could I have your ___, please?",""],
+["c","Students are looking at their phones.","Please put your phones away.","away","Please put your phones ___.",""],
+["c","Pair students with their neighbor for a quick talk.","Discuss it with the person next to you.","next to","Discuss it with the person ___ you.",""],
+["c","Before playing a short section of a recording.","Listen closely to this excerpt.","excerpt","Listen closely to this ___.","An excerpt is a short section taken from a longer work."],
+["c","Students want to hear the recording once more.","Let me play it again.","play","Let me ___ it again.","Use play for music and videos."],
+["c","Check the sound level for the whole room.","Can everyone hear the music okay?","hear","Can everyone ___ the music okay?",""],
+["c","End the class.","That's all for today.","all","That's ___ for today.",""],
+["c","The printed sheet you give out in class.","handout","handout","I'll pass out the ___ now.","Give them out: pass out / hand out."],
+["c","The document listing the course plan, rules and grading.","syllabus","syllabus","It's all in the ___.","Plural: syllabi or syllabuses."],
+["c","A short test in class.","quiz","quiz","We'll have a short ___ next week.","Bigger exams: midterm, final exam."],
+["c","Missing class with permission.","an excused absence","excused","Email me in advance for an ___ absence.","Absent = not here; late = arrived after the start."],
+["c","Invite a student to answer or demonstrate.","Would anyone like to give it a try?","try","Would anyone like to give it a ___?",""],
+["c","Praise a student's comment.","Good point.","point","Good ___! Thank you.",""],
+["c","A student's answer is nearly right.","Close! You're almost there.","almost","Close! You're ___ there.",""],
+["c","Say the same idea a different way.","in other words","words","In other ___, the theme comes back.",""],
+["c","Summarize at the end of a topic.","to sum up","sum","To ___ up, Haydn shaped the symphony.",""],
+["c","Tell students where to submit files online.","Upload it to Moodle.","upload","Please ___ it to Moodle by Sunday.",""],
+["c","Direct students' eyes to the front.","Look at the board.","board","Look at the ___, please.",""],
+["c","Ask students to clap in time with the music.","Clap along to the beat.","along","Clap ___ to the beat.",""],
+["u","What to call a symphony or sonata (not a song).","a piece / a work","piece","Today's ___ is a symphony by Haydn.","Song means music that is sung. Instrumental music is a piece, work or composition."],
+["u","Hearing music on purpose.","listen to music","to","Let's listen ___ the first movement.","Listen always needs to before the object."],
+["u","Talk about a subject (one verb, no preposition).","discuss the topic","discuss","Let's ___ the topic.","Not discuss about."],
+["u","Ask someone to make something clear for you.","explain it to me","to me","Can you explain it ___?","Not explain me."],
+["u","You want to ask someone something.","I have a question for you.","for","I have a question ___ you.",""],
+["u","Work students do at home (uncountable).","homework","homework","Don't forget your ___.","Not a homework or homeworks. To count, use assignments."],
+["u","Comments on someone's work (uncountable).","feedback","feedback","I'll give you some ___.","Not feedbacks."],
+["u","Facts and details (uncountable).","information","information","More ___ is on Moodle.","Not informations."],
+["u","Although something happened (before a noun).","despite / in spite of","despite","___ the rain, the concert went on.","Not despite of."],
+["u","A person who writes music.","composer","composer","Beethoven was a great ___.","Verb: compose. The work: a composition."],
+["u","To have an influence on (verb).","affect","affect","How did deafness ___ Beethoven?","The noun is effect: It had a huge effect."],
+["u","Look at two things to find similarities and differences.","compare A with B","compare","Let's ___ Mozart with Haydn.",""],
+["u","Saying when Haydn lived.","in the 18th century","in","Haydn lived ___ the 18th century.",""],
+["u","The era of Bach and Handel.","the Baroque period","Baroque","Bach is a ___ composer.","Period names are capitalized."],
+["u","Full title of Beethoven's Fifth.","Symphony No. 5 in C minor","minor","Symphony No. 5 in C ___","Keys: in C minor, in A major."],
+["u","The large classical ensemble with strings, winds, brass and percussion.","orchestra","orchestra","A symphony is played by an ___.","Band usually means a wind, marching or pop group."],
+["u","Play music in front of an audience.","perform","perform","She will ___ at the National Concert Hall.","For the instrument itself: play the piano."],
+["u","The text of an opera.","libretto","libretto","Da Ponte wrote the ___ for Don Giovanni.","The words of a song are lyrics."],
+["u","A practice session before a concert.","rehearsal","rehearsal","We have a ___ on Tuesday.","Verb: rehearse."],
+["u","The first public performance of a work.","premiere","premiere","The Ninth Symphony had its ___ in 1824.","Also a verb: It premiered in Vienna."],
+["u","An extra piece after the program, because the audience asks for more.","encore","encore","The pianist played an ___.",""],
+["u","The people listening at a concert (a group noun).","the audience","audience","The ___ was very quiet.","One group = audience, no s."],
+["u","Asking if students already know a piece.","be familiar with","with","Are you familiar ___ this piece?",""],
+["u","The person who leads the orchestra.","conductor","conductor","The ___ raises the baton.","Verb: conduct."],
+["u","The catalogue number of a composer's work.","opus (Op.)","opus","Beethoven's Sonata ___ 27, No. 2","Abbreviation: Op."],
+["m","Very slow and broad.","largo","largo","The movement opens with a slow ___.",""],
+["m","Slow, at ease.","adagio","adagio","The second movement is an ___.",""],
+["m","At a walking pace.","andante","andante","The theme moves at an easy ___.",""],
+["m","At a moderate speed.","moderato","moderato","Play it ___, not too fast.",""],
+["m","Fast and lively.","allegro","allegro","The first movement is marked ___.",""],
+["m","Very fast.","presto","presto","The finale races along at ___.",""],
+["m","Gradually getting faster.","accelerando","accelerando","The music speeds up with an ___.",""],
+["m","Gradually getting slower.","ritardando","ritardando","There is a ___ before the cadence.",""],
+["m","Flexible tempo, pushing and pulling the time.","rubato","rubato","Chopin is often played with ___.",""],
+["m","Return to the original speed.","a tempo","a tempo","After the slowdown, it goes back ___.",""],
+["m","Very soft.","pianissimo","pianissimo","The strings begin ___, very softly.",""],
+["m","Loud.","forte","forte","The brass enters ___.",""],
+["m","Gradually getting louder.","crescendo","crescendo","Listen to the long ___ here.",""],
+["m","Gradually getting softer.","diminuendo","diminuendo","The phrase fades with a ___.",""],
+["m","A sudden strong accent on one note or chord.","sforzando","sforzando","Beethoven loves a sudden ___.",""],
+["m","Smooth and connected.","legato","legato","Play this melody smooth and ___.",""],
+["m","Short and detached.","staccato","staccato","The notes are short and ___.",""],
+["m","A sign telling the player to hold a note longer.","fermata","fermata","Hold the note under the ___.",""],
+["m","Plucking the strings instead of bowing.","pizzicato","pizzicato","The violins pluck the strings: ___.",""],
+["m","A slight, rapid wavering of pitch that warms the tone.","vibrato","vibrato","The cellist adds a warm ___.",""],
+["m","Rapid alternation between two neighboring notes.","trill","trill","The cadenza ends with a long ___.",""],
+["m","A rapid slide across many notes.","glissando","glissando","The harp plays a sweeping ___.",""],
+["m","Everyone plays together.","tutti","tutti","The soloist rests during the ___.",""],
+["m","A solo passage that shows off the soloist, often near the end of a concerto movement.","cadenza","cadenza","The soloist plays the ___ alone.",""],
+["m","Exposition, development, recapitulation.","sonata form","sonata form","The first movement is in ___.",""],
+["m","The first section of sonata form, presenting the main themes.","exposition","exposition","Both themes appear in the ___.",""],
+["m","The middle section of sonata form, where themes are broken up and explored.","development","development","The themes are broken apart in the ___.",""],
+["m","The section of sonata form where the opening material returns.","recapitulation","recapitulation","The opening theme returns in the ___.",""],
+["m","The closing section of a movement.","coda","coda","The movement ends with a short ___.",""],
+["m","A form with a recurring main theme: A B A C A.","rondo","rondo","A ___ keeps returning to its main theme.",""],
+["m","A form where a tune is repeated with changes each time.","theme and variations","variations","This movement is a theme and ___.",""],
+["m","A three-part form: A B A.","ternary form","ternary","ABA is called ___ form.","Two-part form (AB) is binary form."],
+["m","The typical third movement of a Classical symphony.","minuet and trio","trio","The third movement is a minuet and ___.",""],
+["m","A self-contained section of a larger work.","movement","movement","A symphony usually has four ___s.",""],
+["m","A single melodic line with no accompaniment.","monophony","monophony","Gregorian chant is ___.","Adjective: monophonic."],
+["m","One main melody with chordal accompaniment.","homophony","homophony","Melody with chords is ___.","Adjective: homophonic."],
+["m","Two or more independent melodic lines at once.","polyphony","polyphony","Several independent lines make ___.","Adjective: polyphonic."],
+["m","The art of combining independent melodic lines.","counterpoint","counterpoint","Bach was a master of ___.",""],
+["m","A piece where one subject enters in each voice in turn, imitating the others.","fugue","fugue","Each voice enters in turn in a ___.",""],
+["m","Three or more notes sounding together.","chord","chord","Play a C major ___.",""],
+["m","A stable, restful combination of sounds.","consonance","consonance","The piece resolves to ___.","Adjective: consonant."],
+["m","A tense, unstable combination of sounds.","dissonance","dissonance","The ___ creates tension.","Adjective: dissonant."],
+["m","The harmonic ending of a phrase.","cadence","cadence","The phrase ends with a ___.",""],
+["m","Changing from one key to another.","modulation","modulation","Notice the ___ to the relative major.","Verb: modulate."],
+["m","The home note and scale a piece is built on.","key","key","This sonata is in the ___ of A major.",""],
+["m","The distance between two pitches.","interval","interval","An octave is a large ___.",""],
+["m","The interval of eight notes, the same letter name.","octave","octave","The melody jumps up an ___.",""],
+["m","A series of notes going up or down in order.","scale","scale","Let's play a C major ___.",""],
+["m","A musical sentence.","phrase","phrase","Breathe at the end of the ___.",""],
+["m","A short musical idea that is repeated and developed.","motif","motif","The famous four-note ___ opens the Fifth.",""],
+["m","The main melody of a piece or section.","theme","theme","The main ___ returns at the end.",""],
+["m","The steady pulse you tap your foot to.","beat","beat","Tap your foot on the ___.",""],
+["m","The sign at the start showing beats per measure, like 3/4.","time signature","time signature","The ___ is three-four.","3/4 is read three-four."],
+["m","Accents placed off the beat.","syncopation","syncopation","Accents off the beat create ___.",""],
+["m","The color or quality of a sound.","timbre","timbre","The oboe has a bright ___.","Pronounced TAM-ber."],
+["m","How high or low a note is.","pitch","pitch","Sing at the same ___.",""],
+["m","The span from the lowest to the highest note.","range","range","This aria has a wide ___.",""],
+["m","Violin, viola, cello and double bass as a family.","strings","strings","The ___ carry the melody.",""],
+["m","Flute, oboe, clarinet and bassoon as a family.","woodwinds","woodwinds","Flute and oboe are ___.",""],
+["m","Trumpet, horn, trombone and tuba as a family.","brass","brass","Trumpets belong to the ___.",""],
+["m","Drums, timpani and other struck instruments.","percussion","percussion","The timpani are in the ___ section.",""],
+["m","Two violins, viola and cello.","string quartet","quartet","Haydn wrote many string ___s.",""],
+["m","A work for soloist and orchestra.","concerto","concerto","A piano ___ features a soloist with orchestra.",""],
+["m","A large work for orchestra, usually in four movements.","symphony","symphony","Haydn wrote 104 of them: the ___.",""],
+["m","A multi-movement work for one instrument, or one instrument with piano.","sonata","sonata","The Moonlight ___ is by Beethoven.",""],
+["m","The orchestral opening of an opera.","overture","overture","The opera begins with an ___.",""],
+["m","A lyrical solo song in an opera.","aria","aria","The soprano sings a beautiful ___.",""],
+["m","Speech-like singing that moves the story forward.","recitative","recitative","The story moves forward in the ___.",""],
+["m","A large work for chorus, soloists and orchestra on a sacred story, without staging.","oratorio","oratorio","Handel's Messiah is an ___.",""],
+["m","Instrumental music that tells a story or paints a scene.","program music","program","Music that tells a story is ___ music.","The opposite is absolute music."],
+["m","A song for voice and piano setting a poem, as by Schubert.","art song (Lied)","Lied","Schubert wrote hundreds of ___er.","German plural: Lieder."],
+["m","The Baroque bass line played by keyboard and a bass instrument.","basso continuo","continuo","The harpsichord plays the ___.",""],
+["m","The written music showing all the parts.","score","score","The conductor reads from the ___.",""],
+["m","Rewriting or performing music in a different key.","transposition","transposition","The clarinet part needs ___ into B-flat.","Verb: transpose."],
+["m","Stating a melody in longer note values, so it sounds slower.","rhythmic augmentation","augmentation","In the finale, the theme returns in ___.","The opposite is diminution."],
+["m","Stating a melody in shorter note values, so it sounds faster.","rhythmic diminution","diminution","The subject returns in ___, twice as fast.","The opposite is augmentation."],
+["m","An everyday name for moving to a new key.","key change","key change","Listen for the ___ before the last chorus.","The technical term is modulation."],
+["m","Four quarter-note beats in each measure.","4/4 time","4/4","Most marches are in ___ time.","Read four-four. Also called common time, marked C."],
+["m","Three quarter-note beats in each measure, as in a waltz.","3/4 time","3/4","A waltz is in ___ time.","Read three-four."],
+["m","The regular grouping of beats into strong and weak.","meter","meter","Is the ___ duple or triple?","British spelling: metre. Duple, triple, quadruple meter."],
+["m","Printed music that a performer reads from.","sheet music","sheet music","Please bring your ___ to rehearsal.","A score shows every part; a part shows one player's line."],
+["m","The system of symbols used to write music down.","music notation","notation","Western staff ___ uses five lines.",""],
+["m","The five lines on which notes are written.","staff","staff","Write the notes on the ___.","British: stave. Plural: staves."],
+["m","The sharps or flats at the start of each line.","key signature","key signature","The ___ has three sharps.",""],
+["m","One group of beats between two bar lines.","measure","measure","Let's start from ___ twelve.","British: bar."],
+["m","The clef for higher notes, also called the G clef.","treble clef","treble","Violin music uses the ___ clef.",""],
+["m","The clef for lower notes, also called the F clef.","bass clef","bass","The cello reads the ___ clef.",""],
+["m","A sign that raises a note by a half step.","sharp","sharp","F ___ is the black key just above F.","Lowers: flat. Cancels: natural."],
+["m","A sign that cancels a sharp or a flat.","natural","natural","The ___ sign brings back B.",""],
+["m","A curved line joining two notes of the same pitch into one sound.","tie","tie","The ___ holds the note across the bar line.","A slur joins different pitches."],
+["m","A curved line over different notes, meaning play them smoothly.","slur","slur","Play the notes under the ___ in one bow.",""],
+["m","A silence of a set length.","rest","rest","Count the quarter ___ carefully.",""],
+["m","A short pattern repeated over and over.","ostinato","ostinato","Boléro is built on a snare-drum ___.",""],
+["m","A melodic pattern repeated at a higher or lower pitch.","sequence","sequence","The phrase climbs in a rising ___.",""],
+["m","A melody turned upside down.","inversion","inversion","The theme comes back in ___.",""],
+["m","The first note of the scale, the home pitch.","tonic","tonic","The piece ends on the ___.",""],
+["m","The fifth note of the scale, or the chord built on it.","dominant","dominant","The ___ chord pulls back to the tonic.",""],
+["m","Go back to the beginning.","da capo","da capo","Go back ___ and stop at Fine.","Marked D.C."],
+["m","The word marking where the piece ends after a repeat.","fine","fine","Stop at ___.","Say FEE-neh, not like the English word."],
+["m","Go straight on to the next movement without a pause.","attacca","attacca","The third movement leads ___ into the finale.",""],
+["m","Play with the bow again, after pizzicato.","arco","arco","After the plucked passage, the strings return to ___.",""],
+["m","Rapid repetition of one note.","tremolo","tremolo","The strings shimmer with ___.",""],
+["m","Very loud.","fortissimo","fortissimo","The full orchestra plays ___.",""],
+["m","Soft.","piano","piano","Start the phrase ___.","As a dynamic, piano means soft."],
+["m","Moderately soft.","mezzo piano","mezzo piano","Bring it down to ___.",""],
+["m","Moderately loud.","mezzo forte","mezzo forte","The second theme enters ___.",""],
+["m","Sweetly.","dolce","dolce","Play the melody ___.","Say DOHL-cheh."],
+["m","In a singing style.","cantabile","cantabile","The slow movement should be ___.","Say kahn-TAH-bee-leh."],
+["m","Expressively.","espressivo","espressivo","Play this phrase ___.","Abbreviated espr."],
+["m","With vigor and spirit.","con brio","con brio","Beethoven's Fifth opens Allegro ___.",""],
+["m","Majestically.","maestoso","maestoso","The finale begins ___.",""],
+["m","Very slow and solemn.","grave","grave","The Pathétique Sonata opens ___.","Say GRAH-veh."],
+["m","Lively and quick.","vivace","vivace","The scherzo is marked ___.","Say vee-VAH-cheh."],
+["m","Moderately fast, a little slower than allegro.","allegretto","allegretto","The famous second movement is an ___.",""],
+["m","Sustained, held back a little.","sostenuto","sostenuto","Keep the chords ___.",""],
+["m","Marked, each note accented.","marcato","marcato","Play the bass line ___.",""],
+["m","Hold the note for its full value, gently stressed.","tenuto","tenuto","The ___ marks ask for full-length notes.",""],
+["m","Little by little.","poco a poco","poco a poco","Crescendo ___ to the climax.",""],
+["m","Suddenly.","subito","subito","The music drops ___ piano.",""],
+["m","Always.","sempre","sempre","Keep it ___ legato.",""],
+["m","Very, much.","molto","molto","Play it ___ allegro.",""],
+["m","More.","più","più","Play it ___ mosso, with more motion.","Opposite: meno (less)."],
+["m","Again, still; what Italian audiences shout for an encore.","ancora","ancora","The audience cried ___! and she played once more.","Ancora imparo: I am still learning."],
+["m","Twice; written over a passage to repeat it, or shouted for an encore in Europe.","bis","bis","The bar marked ___ is played twice.","From Latin bis, twice."],
+["n","Austrian composer called the Father of the Symphony.","Joseph Haydn","Haydn","Joseph ___ wrote 104 symphonies.","Say HIGH-dn."],
+["n","German composer of the Fifth and Ninth Symphonies.","Ludwig van Beethoven","Beethoven","Ludwig van ___","Say BAY-toh-ven."],
+["n","Austrian prodigy who wrote The Magic Flute.","Wolfgang Amadeus Mozart","Mozart","Wolfgang Amadeus ___","Say MOHT-sart."],
+["n","German Baroque composer of the Brandenburg Concertos.","Johann Sebastian Bach","Bach","Johann Sebastian ___","Say BAHKH, with a soft throat sound at the end."],
+["n","German-born composer of Messiah who worked in London.","George Frideric Handel","Handel","George Frideric ___","Say HAN-dl."],
+["n","Venetian composer of The Four Seasons.","Antonio Vivaldi","Vivaldi","Antonio ___","Say vih-VAHL-dee."],
+["n","Polish pianist-composer of nocturnes and mazurkas.","Frédéric Chopin","Chopin","Frédéric ___","Say SHOH-pan."],
+["n","Czech composer of the New World Symphony.","Antonín Dvořák","Dvořák","Antonín ___","Say DVOR-zhahk."],
+["n","Russian composer of Swan Lake and The Nutcracker.","Pyotr Ilyich Tchaikovsky","Tchaikovsky","Pyotr Ilyich ___","Say chy-KOFF-skee."],
+["n","French composer of Clair de lune.","Claude Debussy","Debussy","Claude ___","Say deh-byoo-SEE."],
+["n","French composer of Boléro.","Maurice Ravel","Ravel","Maurice ___","Say rah-VEL."],
+["n","Hungarian piano virtuoso of the Hungarian Rhapsodies.","Franz Liszt","Liszt","Franz ___","Say LIST."],
+["n","Austrian master of art song who wrote Erlkönig.","Franz Schubert","Schubert","Franz ___","Say SHOO-bert."],
+["n","German composer of four symphonies and A German Requiem.","Johannes Brahms","Brahms","Johannes ___","Say BRAHMZ."],
+["n","German opera composer of The Ring cycle.","Richard Wagner","Wagner","Richard ___","Say VAHG-ner. The W sounds like V."],
+["n","Italian composer of La traviata and Aida.","Giuseppe Verdi","Verdi","Giuseppe ___","Say VAIR-dee."],
+["n","Italian composer of La bohème and Madama Butterfly.","Giacomo Puccini","Puccini","Giacomo ___","Say poo-CHEE-nee."],
+["n","French composer of the opera Carmen.","Georges Bizet","Bizet","Georges ___","Say bee-ZAY. The t is silent."],
+["n","French composer of The Carnival of the Animals.","Camille Saint-Saëns","Saint-Saëns","Camille ___","Say san-SAHNS."],
+["n","Austrian composer of vast symphonies such as the Resurrection.","Gustav Mahler","Mahler","Gustav ___","Say MAH-ler."],
+["n","German composer of A Midsummer Night's Dream and a famous Violin Concerto in E minor.","Felix Mendelssohn","Mendelssohn","Felix ___","Say MEN-dl-sun."],
+["n","Russian composer of The Rite of Spring.","Igor Stravinsky","Stravinsky","Igor ___","Say struh-VIN-skee."],
+["n","Russian pianist-composer of the Second Piano Concerto.","Sergei Rachmaninoff","Rachmaninoff","Sergei ___","Say rahkh-MAH-nih-noff."],
+["n","Mozart's serenade whose German title means A Little Night Music.","Eine kleine Nachtmusik","Nachtmusik","Eine kleine ___","Say EYE-nuh KLY-nuh NAHKHT-moo-zeek."],
+["n","Beethoven's much-loved piano piece in A minor.","Für Elise","Elise","Für ___","Say fewr eh-LEE-zuh."],
+["n","Debussy's piano piece whose title means moonlight.","Clair de lune","lune","Clair de ___","Say klair duh LOON."],
+["n","Mozart's opera The Marriage of Figaro, in Italian.","Le nozze di Figaro","nozze","Le ___ di Figaro","Say leh NOHT-tseh dee FEE-gah-roh."],
+["n","Mozart's opera The Magic Flute, in German.","Die Zauberflöte","Zauberflöte","Die ___","Say dee TSOW-ber-flur-tuh."],
+["n","Schubert's art song about the Elf King.","Erlkönig","Erlkönig","Schubert's song ___","Say AIRL-kur-nikh."]
+];
+const ALT={
+"take attendance":["take roll","call the roll","Let me check who's here."],
+"Please turn to page 25.":["Open your books to page 25.","Go to page 25.","Let's look at page 25."],
+"Get into groups of four.":["Form groups of four.","Team up with three other people.","Find three partners.","Split into groups of four."],
+"hand in / turn in your assignment":["turn in your assignment","submit your assignment","Please hand it in."],
+"The assignment is due next Monday.":["The deadline is next Monday.","Please submit it by next Monday.","It's due next Monday."],
+"Attendance counts for 20% of your grade.":["Attendance is worth 20% of your grade.","Attendance makes up 20% of your grade.","Attendance accounts for 20% of your final grade."],
+"Let's take a ten-minute break.":["Take a ten-minute break.","We'll have a ten-minute break.","Let's take ten."],
+"Let's get started.":["Let's begin.","Shall we start?","OK, let's start."],
+"Any questions so far?":["Does anyone have any questions?","Is everything clear so far?","Is everyone with me so far?"],
+"Could you say that again?":["Could you repeat that?","Sorry, I didn't catch that.","Pardon?"],
+"Could you speak up a little?":["Could you speak a bit louder?","A little louder, please.","I can't quite hear you."],
+"Could I have your attention, please?":["Can everyone listen up?","Eyes up here, please.","OK everyone, let's focus."],
+"Please put your phones away.":["Phones away, please.","Please put your phones in your bags."],
+"Discuss it with the person next to you.":["Turn to your neighbor and discuss.","Talk it over with your partner.","Share your ideas with the person beside you."],
+"Listen closely to this excerpt.":["Listen carefully to this passage.","Pay close attention to this part."],
+"Let me play it again.":["I'll play it once more.","Let's listen to it one more time."],
+"Can everyone hear the music okay?":["Is the volume okay?","Can you hear it at the back?","Should I turn it up?"],
+"That's all for today.":["Let's stop here for today.","That's it for today.","Let's call it a day."],
+"handout":["Take one and pass the rest back.","I'll hand these out now."],
+"quiz":["a short test","a pop quiz (unannounced)"],
+"an excused absence":["ask for leave","Let me know in advance if you can't come."],
+"Would anyone like to give it a try?":["Any volunteers?","Who wants to try?","Would anyone like to have a go?"],
+"Good point.":["Great answer.","Nice observation.","Exactly!"],
+"Close! You're almost there.":["Almost!","Not quite, but close.","You're on the right track."],
+"in other words":["to put it another way","that is to say","put simply"],
+"to sum up":["to wrap up","in summary","to conclude"],
+"Upload it to Moodle.":["Submit it on Moodle.","Post it on Moodle."],
+"Look at the board.":["Take a look at the board.","Eyes on the board, please."],
+"Clap along to the beat.":["Clap with the beat.","Keep the beat by clapping."],
+"a piece / a work":["a composition","a piece of music","a musical work"],
+"discuss the topic":["talk about the topic","go over the topic"],
+"I have a question for you.":["Can I ask you something?","I'd like to ask you a question."],
+"homework":["an assignment","two assignments"],
+"despite / in spite of":["even though (+ clause)","although (+ clause)"],
+"compare A with B":["compare A to B","A and B side by side"],
+"orchestra":["symphony orchestra","philharmonic"],
+"perform":["give a performance","give a concert","give a recital"],
+"premiere":["first performance"],
+"the audience":["the listeners","concertgoers"],
+"be familiar with":["know","Have you heard this piece before?"],
+"conductor":["maestro"],
+"accelerando":["accel.","speeding up"],
+"ritardando":["rit.","rallentando","slowing down"],
+"a tempo":["back to the original tempo"],
+"pianissimo":["pp","very soft"],
+"forte":["f","loud"],
+"crescendo":["cresc.","getting louder"],
+"diminuendo":["decrescendo","dim.","getting softer"],
+"sforzando":["sfz","sf","a sudden accent"],
+"legato":["smoothly","connected"],
+"staccato":["short and detached"],
+"fermata":["a hold","a pause"],
+"pizzicato":["pizz.","plucked"],
+"tutti":["all together","the full orchestra"],
+"coda":["the closing section","the ending"],
+"ternary form":["ABA form","three-part form"],
+"homophony":["melody and accompaniment"],
+"polyphony":["contrapuntal texture"],
+"key":["tonality"],
+"modulation":["key change"],
+"motif":["motive"],
+"beat":["pulse"],
+"time signature":["the time"],
+"syncopation":["off-beat accents"],
+"timbre":["tone color","tone quality"],
+"art song (Lied)":["Lied","Lieder (plural)"],
+"basso continuo":["continuo","figured bass"],
+"score":["full score"],
+"transposition":["transposing"],
+"key change":["modulation"],
+"4/4 time":["common time","four-four time"],
+"3/4 time":["three-four time","triple meter"],
+"sheet music":["printed music"],
+"music notation":["musical notation","notation"],
+"measure":["bar"],
+"treble clef":["G clef"],
+"bass clef":["F clef"],
+"da capo":["D.C."],
+"fortissimo":["ff","very loud"],
+"piano":["p","soft"],
+"mezzo piano":["mp"],
+"mezzo forte":["mf"],
+"espressivo":["espr."]
+};
+
+const CAT={c:["Classroom Phrases","#2f7a6b"],u:["Commonly Mistaken","#f2b548"],m:["Music Terms","#ec6f4f"],n:["Composers & Names","#1f5f73"]};
+const ICON={
+  m:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
+  c:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5z"/></svg>',
+  n:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-7 8-7s7 2.5 8 7"/></svg>',
+  u:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>'
+};
+const IV=[0,1,2,4,8,16,30],N=5,$=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const day=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return day(d)};
+const wk=()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return day(d)};
+const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[’']/g,"'").replace(/\(.*?\)/g," ").replace(/[^a-z0-9' ]/g," ").replace(/\s+/g," ").trim();
+let S={box:{},pts:{},days:[],mine:[]};
+try{Object.assign(S,JSON.parse(localStorage.getItem("eng-cards")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("eng-cards",JSON.stringify(S))}catch(e){}};
+const all=()=>DATA.concat(S.mine).map(a=>({cat:a[0],clue:a[1],en:a[2],ty:a[3]||a[2],ex:a[4]||"",note:a[5]||"",alt:a[6]||ALT[a[2]]||[],id:a[2]}));
+let cat="all",round=[],i=0,got=0,hinted=false,tries=0,phase="q",opts=[],pick="",res=[],fromStage=0,flip=false;
+const STAGES=[[0,"Silence"],[5,"Motif"],[15,"Phrase"],[30,"Theme"],[50,"Movement"],[80,"Symphony"]];
+const stageOf=p=>STAGES.reduce((k,s,n)=>p>=s[0]?n:k,0);
+const MEL=[[4,"q"],[4,"q"],[5,"q"],[6,"q"],[6,"q"],[5,"q"],[4,"q"],[3,"q"],[2,"q"],[2,"q"],[3,"q"],[4,"q"],[4,"dq"],[3,"e"],[3,"h"]],BARS=[4,8,12];
+
+function stats(){
+  const t=day(),cs=all();
+  let s=0;const d=new Date();
+  if(!S.days.includes(day(d)))d.setDate(d.getDate()-1);
+  while(S.days.includes(day(d))){s++;d.setDate(d.getDate()-1)}
+  $("sStreak").textContent=s;
+  $("sDue").textContent=cs.filter(c=>S.box[c.id]&&S.box[c.id].due<=t).length;
+  $("sDone").textContent=cs.filter(c=>S.box[c.id]&&S.box[c.id].b>=3).length;
+  grow();
+}
+function grow(){
+  const p=S.pts[wk()]||0,k=stageOf(p),nx=STAGES[k+1],n=Math.min(MEL.length,Math.ceil(p*MEL.length/80));
+  $("stage").textContent=STAGES[k][1];
+  $("wkPts").textContent=p;
+  $("toNext").textContent=nx?`${nx[0]-p} more points to ${nx[1]}`:"A full symphony this week. Bravo!";
+  const Y=q=>68-q*6,END=712;
+  let g=[0,1,2,3,4].map(l=>`<line class="ln" x1="8" x2="${END}" y1="${20+l*12}" y2="${20+l*12}"/>`).join("");
+  g+=`<g class="clef"><path d="M41 84 C45 91 52 86 50 78 L42 14 C41 4 51 0 53 11 C55 22 35 31 30 46 C26 60 34 70 45 68 C56 66 58 53 49 49 C40 45 32 53 39 60"/><circle cx="37" cy="83" r="4"/></g>`;
+  g+=`<g class="sharp"><path d="M70 9 V33 M76 7 V31"/><path d="M66 19 L80 15 M66 27 L80 23" class="thick"/></g>`;
+  g+=`<text class="ts" x="92" y="41">4</text><text class="ts" x="92" y="65">4</text>`;
+  let x=136;
+  MEL.forEach(([q,d],j)=>{
+    if(j&&BARS.includes(j)){x+=10;g+=`<line class="bar" x1="${x-24}" x2="${x-24}" y1="20" y2="68"/>`}
+    if(j<n){
+      const y=Y(q),down=q>=4,sx=down?x-6.4:x+6.4,ey=down?y+36:y-36,last=j===n-1;
+      let h=`<ellipse cx="${x}" cy="${y}" rx="7" ry="5" transform="rotate(-22 ${x} ${y})" class="${d==="h"?"open":""}"/><line class="stem" x1="${sx}" y1="${y}" x2="${sx}" y2="${ey}"/>`;
+      if(d==="dq")h+=`<circle cx="${x+13}" cy="${q%2?y:y-6}" r="2.4" class="dot"/>`;
+      if(d==="e")h+=down?`<path class="flag" d="M${sx} ${ey} c2 -8 12 -10 12 -22"/>`:`<path class="flag" d="M${sx} ${ey} c2 8 12 10 12 22"/>`;
+      g+=`<g class="${last?"new":""}">${h}</g>`;
+    }
+    x+=d==="h"?58:d==="e"?30:d==="dq"?42:36;
+  });
+  g+=`<line class="bar" x1="${END-6}" x2="${END-6}" y1="20" y2="68"/><line class="bar end" x1="${END-1}" x2="${END-1}" y1="20" y2="68"/>`;
+  $("staff").innerHTML=g;
+}
+function tabs(){
+  const o=[["all","All"],...Object.entries(CAT).map(([k,v])=>[k,v[0]])];
+  $("tabs").innerHTML=o.map(([k,v])=>`<button class="tab" role="tab" data-k="${k}" aria-selected="${k===cat}">${v}</button>`).join("");
+}
+const sh=a=>{for(let j=a.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[a[j],a[r]]=[a[r],a[j]]}return a};
+function draw(){
+  const t=day(),pool=all().filter(c=>cat==="all"||c.cat===cat);
+  const due=pool.filter(c=>S.box[c.id]&&S.box[c.id].due<=t).sort((a,b)=>S.box[a.id].due<S.box[b.id].due?-1:1);
+  const fresh=sh(pool.filter(c=>!S.box[c.id]));
+  const rest=sh(pool.filter(c=>S.box[c.id]&&S.box[c.id].due>t));
+  round=due.concat(fresh,rest).slice(0,N).map(c=>c.id);i=0;got=0;res=[];fromStage=stageOf(S.pts[wk()]||0);start();
+}
+const cur=()=>all().find(c=>c.id===round[i]);
+function makeOpts(c){
+  const others=[...new Set(all().filter(x=>x.cat===c.cat&&norm(x.ty)!==norm(c.ty)).map(x=>x.ty))];
+  const near=sh(others).sort((a,b)=>Math.abs(a.length-c.ty.length)-Math.abs(b.length-c.ty.length)).slice(0,6);
+  return sh(sh(near).slice(0,3).concat(c.ty));
+}
+function start(){hinted=false;tries=0;phase="q";pick="";if(i<round.length)opts=makeOpts(cur());flip=true;render();snap()}
+function score(n){S.pts[wk()]=(S.pts[wk()]||0)+n;got+=n;if(!S.days.includes(day()))S.days.push(day())}
+function move(ok){
+  const c=cur(),b=S.box[c.id]?S.box[c.id].b:0,nb=ok?Math.min(b+1,IV.length-1):0;
+  S.box[c.id]={b:nb,due:addDays(ok?IV[nb]:0)};
+  res[i]=ok?"ok":"miss";
+  if(!ok&&round.indexOf(c.id,i+1)<0&&round.length<N*2)round.push(c.id);
+  save();stats();
+}
+const IT=new Set(["largo","adagio","andante","moderato","allegro","presto","accelerando","ritardando","rubato","a tempo","pianissimo","forte","crescendo","diminuendo","sforzando","legato","staccato","fermata","pizzicato","vibrato","glissando","tutti","cadenza","coda","da capo","fine","attacca","arco","tremolo","fortissimo","piano","mezzo piano","ancora","mezzo forte","dolce","cantabile","espressivo","con brio","maestoso","grave","vivace","allegretto","sostenuto","marcato","tenuto","poco a poco","subito","sempre","molto","più","ostinato","libretto","aria","rallentando","decrescendo","Le nozze di Figaro"].map(norm));
+const hasIt=()=>{try{return speechSynthesis.getVoices().some(v=>/^it/i.test(v.lang))}catch(e){return false}};
+function speak(t){try{const u=new SpeechSynthesisUtterance(t.replace(/\(.*?\)/g,""));u.lang=IT.has(norm(t))&&hasIt()?"it-IT":"en-US";u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function deck(){
+  return `<div class="deck" aria-hidden="true">${round.map((_,k)=>`<span class="${k<i?res[k]||"ok":k===i?"cur":""}"></span>`).join("")}</div>`;
+}
+function render(){
+  const body=$("quizBody"),q=$("quiz");
+  if(flip){flip=false;body.classList.remove("in");void body.offsetWidth;body.classList.add("in")}
+  if(i>=round.length){
+    q.style.setProperty("--accent","var(--amber)");
+    const p=S.pts[wk()]||0,k=stageOf(p),nx=STAGES[k+1];
+    const growMsg=k>fromStage?`Your piece grew into a <b>${STAGES[k][1]}</b>!`:nx?`${nx[0]-p} more points until your piece becomes a ${nx[1]}.`:"Your symphony is complete this week.";
+    body.innerHTML=round.length?`${deck()}<div class="summary"><h2>Round complete</h2><p>+${got} points this round · ${p} this week</p><p class="grew">${growMsg}</p><button class="btn btn-primary" data-a="draw">Draw ${N} more</button></div>`
+      :`<p>No cards in this category yet.</p>`;
+    return;
+  }
+  const c=cur(),[cn,cc]=CAT[c.cat],done=phase!=="q";
+  q.style.setProperty("--accent",cc);
+  const blank=done?`<span class="filled">${esc(c.ty)}</span>`:`<span class="blank">&nbsp;</span>`;
+  const sent=c.ex?`<p class="sentence">${esc(c.ex).replace("___",blank)}</p>`:"";
+  const tiles=opts.map(o=>{
+    let k="tile";
+    if(done&&norm(o)===norm(c.ty))k+=" ok";else if(o===pick)k+=" no";else if(hinted&&!done&&gone.includes(o))k+=" gone";
+    return `<button class="${k}" data-a="tile" ${done||k.includes("gone")?"disabled":""}>${esc(o)}</button>`}).join("");
+  body.innerHTML=`${deck()}<div class="meta"><span class="tag">${ICON[c.cat]}${cn}</span><span class="counts">Card ${i+1} of ${round.length} · ${got} pts</span></div>
+  <h3 class="clue">${esc(c.clue)}</h3>${sent}
+  <p class="how">Tap the right word <span>+1</span> or type it yourself <span>+3</span></p>
+  <div class="tiles">${tiles}</div>
+  <form id="qf" class="typed" autocomplete="off"><input class="input" id="ans" type="text" autocapitalize="off" spellcheck="false" aria-label="Type your answer" placeholder="Type the word or the whole sentence" ${done?"disabled":""}>${done?"":`<button class="btn btn-primary" data-a="check">Submit</button>`}</form>
+  ${done?"":`<div class="actions"><button class="btn btn-ghost" data-a="hint" ${hinted?"disabled":""}>Hint</button><button class="btn btn-ghost" data-a="show">Show answer</button></div>`}
+  <p class="hint" id="hint"></p>
+  <p class="feedback" id="fb" role="status"></p>
+  <div id="ansBox"></div>`;
+  if(hinted&&!done)showHint();
+  if(done)reveal();
+}
+let gone=[];
+function reveal(){
+  const c=cur(),f=$("fb");
+  $("ansBox").innerHTML=`<div class="answer"><p class="main">${esc(c.en)}</p>${IT.has(norm(c.en))?`<p class="also">Italian term · Listen plays it in Italian</p>`:""}
+  ${c.alt.length?`<p class="also">Other ways to say it (tap to hear)</p><div class="alts">${c.alt.map(x=>`<button class="alt" data-a="sayalt">${esc(x)}</button>`).join("")}</div>`:""}
+  ${c.note?`<p class="note">${esc(c.note)}</p>`:""}
+  <div class="actions"><button class="btn btn-ghost" data-a="say">Listen</button>${phase==="shown"
+    ?`<button class="btn btn-good" data-a="know">I knew it (+1)</button><button class="btn btn-primary" data-a="miss">Not yet, show me again</button>`
+    :`<button class="btn btn-primary" data-a="next">${i+1>=round.length?"See results":"Next card"}</button>`}</div></div>`;
+  if(phase==="typed"){f.className="feedback good";f.textContent=`Typed it! +${hinted?2:3} points.`}
+  if(phase==="tapped"){f.className="feedback good";f.textContent="Correct! +1 point. Type it next time for +3."}
+  if(phase==="wrong"){f.className="feedback bad";f.textContent="Not this time. This card comes back at the end of the round."}
+}
+function check(){
+  const c=cur(),a=$("ans"),v=norm(a.value),f=$("fb");
+  if(!v){f.className="feedback";f.textContent="Type an answer first, or tap a word.";return}
+  const ok=[c.ty,c.en,...c.en.split("/"),...c.alt].some(x=>norm(x)===v);
+  if(ok){score(hinted?2:3);move(true);phase="typed";render();snap()}
+  else{tries++;a.classList.remove("shake");void a.offsetWidth;a.classList.add("shake");
+    f.className="feedback bad";f.textContent=tries>=2?"Not quite. Tap a word, use a hint, or show the answer.":"Not quite. Try another wording.";a.focus()}
+}
+function tap(o){
+  const c=cur();
+  if(norm(o)===norm(c.ty)){score(1);move(true);phase="tapped"}
+  else{pick=o;move(false);phase="wrong"}
+  render();snap();
+}
+function showHint(){
+  const t=cur().ty;
+  $("hint").textContent=t.split(" ").map(w=>w[0]+" _".repeat(w.length-1)).join("    ")+`   (${t.replace(/ /g,"").length} letters)`;
+}
+$("quizBody").addEventListener("submit",e=>{e.preventDefault();if(phase==="q")check()});
+$("quizBody").addEventListener("click",e=>{
+  const b=e.target.closest("button"),a=b?.dataset.a;if(!a)return;
+  if(a==="check"){e.preventDefault();check()}
+  else if(a==="tile")tap(b.textContent);
+  else if(a==="hint"){hinted=true;const c=cur();gone=sh(opts.filter(o=>norm(o)!==norm(c.ty))).slice(0,2);render();snap()}
+  else if(a==="show"){phase="shown";render();snap()}
+  else if(a==="say")speak(cur().en.split("/")[0]);
+  else if(a==="sayalt")speak(b.textContent);
+  else if(a==="know"){score(1);move(true);i++;start()}
+  else if(a==="miss"){move(false);i++;start()}
+  else if(a==="next"){i++;start()}
+  else if(a==="draw")draw();
+});
+$("tabs").addEventListener("click",e=>{const k=e.target.closest("button")?.dataset.k;if(!k)return;cat=k;tabs();draw()});
+
+function book(){
+  const q=$("search").value.trim().toLowerCase(),cs=all(),ls=cs.filter(c=>!q||[c.en,c.clue,c.ex,c.note,c.alt.join(" "),CAT[c.cat][0]].join(" ").toLowerCase().includes(q));
+  $("count").textContent=`Showing ${ls.length} of ${cs.length} cards`;
+  $("grid").innerHTML=ls.length?ls.map(c=>`<article class="item"><span class="chip ${c.cat}">${CAT[c.cat][0]}</span>
+    <p class="term">${esc(c.en)}</p><p class="mean">${esc(c.clue)}</p>
+    ${c.ex?`<p class="ex">${esc(c.ex.replace("___",c.ty))}</p>`:""}
+    ${c.alt.length?`<p class="more">Also: ${c.alt.map(esc).join(" / ")}</p>`:""}
+    ${c.note?`<p class="more">${esc(c.note)}</p>`:""}</article>`).join("")
+    :`<p class="empty">No cards match that search yet.</p>`;
+}
+$("search").addEventListener("input",book);
+
+function mine(){$("mine").innerHTML=S.mine.map((m,k)=>`<div><span>${esc(m[1])} → ${esc(m[2])}</span><button class="btn btn-ghost" data-del="${k}">Delete</button></div>`).join("")}
+$("f").addEventListener("submit",e=>{
+  e.preventDefault();
+  const zh=$("fZh").value.trim(),en=$("fEn").value.trim();if(!zh||!en)return;
+  const ty=$("fTy").value.trim();let ex=$("fEx").value.trim();
+  if(ex&&!ex.includes("___")&&ty)ex=ex.replace(ty,"___");
+  const alt=$("fAlt").value.split("/").map(x=>x.trim()).filter(Boolean);
+  S.mine.push([$("fCat").value,zh,en,ty,ex.includes("___")?ex:"","",alt]);save();
+  e.target.reset();mine();book();stats();
+});
+$("mine").addEventListener("click",e=>{const k=e.target.dataset.del;if(k==null)return;S.mine.splice(+k,1);save();mine();book();stats()});
+$("copy").addEventListener("click",async()=>{
+  const t=JSON.stringify(S.mine);$("out").value=t;
+  try{await navigator.clipboard.writeText(t);$("copied").textContent=S.mine.length?"Copied. Paste it to Claude.":"You have no cards of your own yet."}
+  catch(e){$("out").style.display="block";$("out").select();$("copied").textContent="Copy the text below by hand."}
+});
+
+function snap(){window.claude?.hot?.snapshot?.(()=>({cat,round,i,got,phase,hinted,opts,pick,res,gone,fromStage}))}
+function boot(d){
+  tabs();stats();book();mine();
+  if(d&&d.round&&d.round.length&&d.round.every(id=>all().some(c=>c.id===id))){({cat="all",round,i=0,got=0,phase="q",opts=[],pick="",res=[],gone=[],fromStage=0}=d);hinted=!!d.hinted;tabs();if(i<round.length&&!opts.length)opts=makeOpts(cur());render()}else draw();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
